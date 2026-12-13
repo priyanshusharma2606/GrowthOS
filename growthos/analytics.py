@@ -38,7 +38,8 @@ def latest_complete_month(snapshot: date = SNAPSHOT_DATE) -> tuple[int, int]:
     return prev.year, prev.month
 
 
-def complete_months(conn: sqlite3.Connection, snapshot: date = SNAPSHOT_DATE) -> list[tuple[int, int]]:
+def complete_months(conn: sqlite3.Connection, snapshot: Optional[date] = None) -> list[tuple[int, int]]:
+    snapshot = snapshot or db.info(conn).snapshot
     lo = conn.execute("SELECT MIN(day) FROM daily_sales").fetchone()[0]
     y, m = int(lo[:4]), int(lo[5:7])
     ly, lm = latest_complete_month(snapshot)
@@ -54,7 +55,7 @@ def complete_months(conn: sqlite3.Connection, snapshot: date = SNAPSHOT_DATE) ->
 def period_summary(conn: sqlite3.Connection, scope: Scope) -> dict:
     rows = db.load_rows(conn, scope)
     cur = totals(rows)
-    ps, plabel = db.prior_scope(scope)
+    ps, plabel = db.prior_scope(scope, db.info(conn).history_start)
     prior = totals(db.load_rows(conn, ps)) if ps else None
     comp = {}
     for k in ("net_revenue_paise", "contribution_paise", "net_units", "ad_paise"):
@@ -141,10 +142,27 @@ def channel_compare(conn: sqlite3.Connection, sku: str, scope: Scope) -> pd.Data
 
 def discount_analysis(conn: sqlite3.Connection, scope: Scope, tier_bps: int = 2000) -> dict:
     daily = db.run_sql(conn, "promo_daily", db.scope_params(conn, scope))
-    m = discounts.match_promotions(daily, tier_bps, scope.end)
+    m = discounts.match_promotions(daily, tier_bps, scope.end, db.info(conn).snapshot)
     s = discounts.summarize_matches(m)
     pairs = discounts.pair_summary(m) if not m.empty else pd.DataFrame()
     return {"tier_bps": tier_bps, "matches": m, "summary": s, "pairs": pairs, "daily": daily}
+
+
+def discount_tiers(conn: sqlite3.Connection) -> list[int]:
+    """Exact discount levels (bps) that occur on available days in the data, ascending."""
+    return [int(r[0]) for r in conn.execute(
+        "SELECT DISTINCT discount_bps FROM daily_sales WHERE discount_bps > 0 AND available_flag = 1 ORDER BY 1").fetchall()]
+
+
+def report_tiers(conn: sqlite3.Connection) -> list[int]:
+    """Up to three tiers for reports: those closest to 20 % (the demo gives exactly 10/20/30 %)."""
+    tiers = discount_tiers(conn)
+    return sorted(sorted(tiers, key=lambda t: (abs(t - 2000), t))[:3]) or [2000]
+
+
+def default_tier(tiers: list[int]) -> int:
+    """20 % when it exists (the demo's headline tier), else the closest tier to it."""
+    return min(tiers, key=lambda t: (abs(t - 2000), t)) if tiers else 2000
 
 
 def tier_overview(rows: pd.DataFrame) -> pd.DataFrame:
@@ -165,11 +183,14 @@ _INV_CACHE: dict = {}
 def inventory_plan(conn: sqlite3.Connection, scope: Optional[Scope] = None) -> tuple[pd.DataFrame, dict]:
     """Pooled all-channel plan at the snapshot for the products in scope (channel filter ignored)."""
     key = db.data_version(conn)
-    if key not in _INV_CACHE:
-        hist = db.demand_history(conn, None, SNAPSHOT_DATE)
+    cached = _INV_CACHE.get(key)
+    if cached is None:  # one entry only; computed locally so a concurrent clear cannot lose it
+        snap = db.info(conn).snapshot
+        hist = db.demand_history(conn, None, snap)
+        cached = inventory.plan_inventory(hist, db.products(conn), db.inventory(conn, snap), db.inbound(conn), snap)
         _INV_CACHE.clear()
-        _INV_CACHE[key] = inventory.plan_inventory(hist, db.products(conn), db.inventory(conn), db.inbound(conn))
-    table, details = _INV_CACHE[key]
+        _INV_CACHE[key] = cached
+    table, details = cached
     table = table.copy()
     if scope is not None:
         skus = db.resolve_skus(conn, scope)
@@ -201,12 +222,13 @@ def marketing(conn: sqlite3.Connection, scope: Scope, budget_paise: int = DEFAUL
     pairs = pair_table(conn, rows)
     inv, details = inventory_plan(conn)
     ib = db.inbound(conn)
+    snap = db.info(conn).snapshot
     cap = {}
     for _, r in inv.iterrows():
         sku_ib = ib[ib["sku"] == r["sku"]]
         receipts = {}
         for _, x in sku_ib.iterrows():
-            off = (pd.Timestamp(x["eta"]) - pd.Timestamp(SNAPSHOT_DATE)).days
+            off = (pd.Timestamp(x["eta"]) - pd.Timestamp(snap)).days
             if off >= 1:  # ETA on/before the snapshot is already inside on-hand stock
                 receipts[off] = receipts.get(off, 0) + int(x["quantity"])
         cap[r["sku"]] = experiment_capacity(int(r["available"]), details[r["sku"]]["forecast"]["forecast"], receipts)
@@ -234,7 +256,7 @@ def decision_cards(conn: sqlite3.Connection, scope: Scope, budget_paise: int = D
         cards.append({
             "kind": "Inventory", "severity": "critical", "stake": r["contribution_at_risk_paise"],
             "title": f"{r['product_name']}: {r['status'].lower()}, runout {r['runout_label']}",
-            "what": f"{len(risk)} SKU(s) in scope are critical or out of stock at the {SNAPSHOT_DATE:%d %b %Y} snapshot.",
+            "what": f"{len(risk)} SKU(s) in scope are critical or out of stock at the {db.info(conn).snapshot:%d %b %Y} snapshot.",
             "why": (f"{num(r['available'])} units available vs {num(r['daily_forecast'], 1)}/day forecast demand; "
                     f"lead time {r['lead_days']} days" + (f"; late receipt: {r['late_receipts']}" if r['late_receipts'] else "") + "."),
             "evidence": f"Forecast method: {r['method']} (backtest WAPE {pct(r['wape_trailing'] if r['method'].startswith('Trailing') else r['wape_weekday'])}).",

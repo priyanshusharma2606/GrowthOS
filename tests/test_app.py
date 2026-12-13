@@ -5,7 +5,7 @@ from datetime import date
 import pytest
 from streamlit.testing.v1 import AppTest
 
-PAGES = ["overview", "profit", "discounts_view", "inventory_view", "ask_view", "reports_view"]
+PAGES = ["overview", "profit", "discounts_view", "inventory_view", "ask_view", "reports_view", "data_view"]
 
 
 def _page_app(page: str) -> None:
@@ -22,7 +22,7 @@ def _env(db_path, tmp_path, monkeypatch):
     from growthos import config
     from growthos.views import common
     monkeypatch.setattr(common, "DB_PATH", db_path)
-    monkeypatch.setattr("growthos.views.reports_view.OUTPUT_DIR", tmp_path)
+    monkeypatch.setattr("growthos.config.OUTPUT_DIR", tmp_path)
     common._conn.clear()
 
 
@@ -105,3 +105,62 @@ def test_report_generate_button(tmp_path):
     [b for b in at.button if b.label == "Generate / refresh"][0].click().run()
     assert not at.exception
     assert any("generated" in s.value or "up to date" in s.value for s in at.success)
+
+
+# ------------------------------------------------------- uploaded company data ---
+
+def _uploaded_app(page: str, folder: str) -> None:
+    import importlib
+    from pathlib import Path
+    import streamlit as st
+    from growthos import importer as I
+    from growthos.views import common as C
+    if not st.session_state.get("_test_loaded"):
+        st.session_state["_test_loaded"] = True
+        files = {p.stem: p.read_bytes() for p in Path(folder).glob("*.csv")}
+        conn, rep = I.load(files, "Crunchy Foods Pvt Ltd")
+        assert rep.ok, rep.errors
+        C.use_dataset(conn, "Crunchy Foods Pvt Ltd")
+    mod = importlib.import_module(f"growthos.views.{page}")
+    C.sidebar_filters()
+    C.header()
+    mod.render()
+
+
+@pytest.fixture()
+def snack_folder(tmp_path):
+    from test_importer import snack_company
+    for name, data in snack_company().items():
+        (tmp_path / f"{name}.csv").write_bytes(data)
+    return str(tmp_path)
+
+
+@pytest.mark.parametrize("page", PAGES)
+def test_every_page_renders_on_uploaded_data(page, snack_folder):
+    at = AppTest.from_function(_uploaded_app, args=(page, snack_folder), default_timeout=180).run()
+    assert not at.exception, [e.value for e in at.exception]
+    md = "".join(m.value for m in at.markdown)
+    assert "Crunchy Foods Pvt Ltd · Uploaded data" in md and "Synthetic data · Independent" not in md
+    assert at.session_state["f_preset"] == "April 2026 (last complete month)"
+    assert at.session_state["f_start"] == date(2026, 4, 1)
+
+
+def test_uploaded_discount_tiers_and_back_to_demo(snack_folder):
+    at = AppTest.from_function(_uploaded_app, args=("discounts_view", snack_folder), default_timeout=180).run()
+    assert [r.options for r in at.radio if r.key == "disc_tier"][0] == ["15% off"]
+    at = AppTest.from_function(_uploaded_app, args=("data_view", snack_folder), default_timeout=180).run()
+    back = [b for b in at.button if b.label == "Switch back to demo data"][0]
+    back.click().run()
+    assert at.session_state["f_start"] == date(2026, 11, 1)
+    assert "user_conn" not in at.session_state or at.session_state["user_conn"] is None
+
+
+def test_welcome_gate_asks_for_company(db_path, monkeypatch):
+    at = AppTest.from_file("../app.py", default_timeout=180).run()
+    assert not at.exception, [e.value for e in at.exception]
+    assert [t.label for t in at.text_input] == ["Your company name"] and not at.metric
+    at.text_input(key="welcome_company").set_value("Acme Naturals")
+    [b for b in at.button if b.label == "Explore the demo company"][0].click().run()
+    assert not at.exception, [e.value for e in at.exception]
+    assert at.session_state["onboarded"] and at.session_state["company"] == "Acme Naturals"
+    assert [m.label for m in at.metric][:2] == ["Net revenue", "Contribution profit"]

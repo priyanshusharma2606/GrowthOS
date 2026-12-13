@@ -7,7 +7,7 @@ import streamlit as st
 
 from growthos import analytics as A
 from growthos.config import AMBER, BRAND_COLORS, GREY, MIN_SAMPLE_UNITS, RED, TEAL
-from growthos.formatting import csv_bytes, inr, num, pct
+from growthos.formatting import inr, num, pct
 from growthos.metrics import ILLUSTRATION_299, illustrative_unit_contribution, safe_ratio
 from growthos.views import common as C
 
@@ -50,7 +50,7 @@ def render() -> None:
     # ---------------------------------------------------------- SKU table
     with tabs[0]:
         c1, c2 = st.columns([2, 3])
-        q = c1.text_input("Search SKU, product or brand", key="sku_search", placeholder="e.g. face wash, KES, Neelam")
+        q = c1.text_input("Search SKU, product or brand", key="sku_search", placeholder="e.g. face wash, KES, Neelam" if not C.is_uploaded() else "Type part of a SKU, product or brand")
         metric = c2.radio("Rank by", list(METRICS), horizontal=True, key="sku_metric", index=2)
         col, is_money = METRICS[metric]
         view = t.copy()
@@ -80,7 +80,7 @@ def render() -> None:
             "contribution_paise": C.money_col("Contribution"), "margin": C.pct_col("Margin"),
             "contrib_per_unit_paise": st.column_config.NumberColumn("Contribution / net unit", format="₹%.2f"),
             "sample": "Sample size"})
-        st.download_button("Download SKU table (CSV, ₹ with paise precision)", csv_bytes(show[cols]),
+        st.download_button("Download SKU table (CSV, ₹ with paise precision)", C.csv(show[cols]),
                            file_name=f"growthos_sku_profit_{scope.start}_{scope.end}.csv", mime="text/csv")
 
     # ------------------------------------------------------- channel compare

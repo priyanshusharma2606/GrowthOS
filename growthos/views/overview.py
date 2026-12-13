@@ -6,7 +6,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from growthos import analytics as A
-from growthos.config import BRAND_COLORS, SNAPSHOT_DATE, TEAL, AMBER, RED
+from growthos.config import BRAND_COLORS, TEAL, AMBER, RED
 from growthos.formatting import inr, inr_compact, num, pct, pp
 from growthos.views import common as C
 
@@ -43,7 +43,7 @@ def render() -> None:
                 help="Σ contribution ÷ Σ net revenue (weighted). Change in percentage points.")
     k[3].metric("Net units", num(cur["net_units"]), _delta(comp["net_units"]), help="Shipped − returned units.")
     k[4].metric("Urgent SKUs", f"{urgent['sku'].nunique()}", None,
-                help=f"Distinct SKUs critical or out of stock at the {SNAPSHOT_DATE:%d %b %Y} snapshot (pooled stock, independent of the date filter).")
+                help=f"Distinct SKUs critical or out of stock at the {C.dataset().snapshot:%d %b %Y} snapshot (pooled stock, independent of the date filter).")
 
     left, right = st.columns([3, 2])
     with left:

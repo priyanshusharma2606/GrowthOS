@@ -23,7 +23,32 @@ python -m streamlit run app.py
 Open **http://localhost:8501**. The first launch generates `data/growthos.db` (seed 42, a few seconds) and renders the
 latest complete month's PDF and Excel files into `output/`. You don't need to edit CSVs, create a database or supply API keys.
 
-Tests: `pip install -r requirements-dev.txt && python -m pytest -q` (116 tests, about 35 s).
+Tests: `pip install -r requirements-dev.txt && python -m pytest -q` (139 tests, about 45 s).
+
+## Use it for your own company
+
+New visitors are asked for their **company name**, then choose the demo company or **Analyse my company's data**.
+GrowthOS cannot fetch any company's sales: product-level sales, costs, fees and stock are private, so the company
+supplies them. On the **Use your data** page:
+
+1. Download the blank templates (or the demo data in the same format, as a worked example).
+2. Fill five CSV files: `products.csv` (SKU, name, brand, any category, MRP, unit cost, lead time, case pack),
+   `channels.csv` (your commission %, fulfilment and return cost per unit), `sales.csv` (one row per day × SKU × channel:
+   units shipped and returned, discount %, ad spend, optional promotion name and in-stock flag), `inventory.csv`
+   (stock on hand at the last sales date) and optional `inbound.csv` (open purchase orders). Money is in rupees.
+3. Upload them (or one ZIP). Every row is checked; problems are listed by file and row number and nothing loads until
+   they are fixed. Duplicate rows for the same day, SKU, channel and discount are added together.
+
+Every page, the assistant, the PDF and the Excel pack then run on that data: dates, filters, discount tiers (any %),
+categories, channels and example questions all come from the upload, and the badge reads
+"*Company* · Uploaded data · Private to this session". Money is derived with the same rules as the demo
+(selling price = MRP × (1 − discount), rounded half-up to the paisa once per row). Exporting the demo data to the
+templates and importing it back reproduces every table and figure exactly (tested).
+
+**Privacy.** Uploaded data lives in memory for that browser session only (a temporary file used while loading or
+building a report is deleted straight away). It is never written to `data/`, never shared with other visitors and is
+gone after *Switch back to demo data* or closing the tab. The public demo runs on shared free hosting, so for
+confidential data run GrowthOS locally. Limit: 600,000 day × SKU × channel rows per upload.
 
 ## What it answers (each within two clicks of Overview)
 
@@ -36,7 +61,7 @@ Tests: `pip install -r requirements-dev.txt && python -m pytest -q` (116 tests, 
 | What might run out before replenishment, and what should we order? | Inventory |
 | Where should the next marketing test go, what might it earn and what would make us stop? | Overview card → Product & Channel Profit → Marketing test |
 
-The six destinations are **Overview, Product & Channel Profit, Discounts, Inventory, Ask GrowthOS and Monthly Reports**.
+The destinations are **Overview, Product & Channel Profit, Discounts, Inventory, Ask GrowthOS, Monthly Reports and Use your data**.
 Global filters (period, brand, category, SKU, channel) persist across pages. A changed parent filter drops any invalid
 child selection. Exceptions are stated on the page itself: Inventory always uses the 12 Dec 2026 snapshot with pooled
 all-channel demand, and Reports always cover one calendar month of all company data.
@@ -141,7 +166,8 @@ Windows equivalent: `schtasks /Create /SC MONTHLY /D 1 /ST 05:00 /TN GrowthOSRep
 
 ## Known limitations
 
-- All data are simulated and fees are invented. Discount results are associations, not causal effects, and the marketing
+- The demo data are simulated and its fees are invented. Uploaded data is used as given (not audited), and a missing
+  sales row is read as zero sales while in stock. Discount results are associations, not causal effects, and the marketing
   proxy (cost per incremental unit) is biased by organic sales.
 - No historical inventory snapshots exist, so inventory is a current-risk view only, separate from historical periods.
 - Prices are tax-exclusive with constant list prices, and returns are assumed resalable.

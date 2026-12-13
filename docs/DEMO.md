@@ -13,7 +13,7 @@ go and when to stop it.
 One counterintuitive result: our best seller, Kesari Ubtan Face Wash, makes only a 5.8 % margin, and the 20 % promotions
 sold 57 % more units per day while earning ₹1.25 lakh less than matched full-price days. Every number reconciles to the
 paisa through one analytics layer that feeds the UI, an offline question-answering assistant, a formula-driven Excel
-workbook and a monthly PDF. There are 116 automated tests."
+workbook and a monthly PDF. There are 139 automated tests, and any company can upload its own CSV files to run the same analysis."
 
 ## Five-minute click-by-click (default filters: Nov 2026, all brands and channels)
 

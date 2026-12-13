@@ -343,8 +343,10 @@ def content_hash(tables: dict[str, pd.DataFrame]) -> str:
     return h.hexdigest()[:16]
 
 
-def write_database(path: Path, tables: dict[str, pd.DataFrame] | None = None, seed: int = SEED) -> Path:
-    """Generate (if needed) and write a fresh database atomically (temp file + rename)."""
+def write_database(path: Path, tables: dict[str, pd.DataFrame] | None = None, seed: int = SEED,
+                   meta_override: dict[str, str] | None = None) -> Path:
+    """Generate (if needed) and write a fresh database atomically (temp file + rename).
+    meta_override replaces meta keys (used by the importer for uploaded company data)."""
     tables = tables or generate(seed)
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -369,6 +371,7 @@ def write_database(path: Path, tables: dict[str, pd.DataFrame] | None = None, se
             "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "row_counts": json.dumps({k: len(v) for k, v in tables.items()}),
         }
+        meta.update(meta_override or {})
         conn.executemany("INSERT INTO meta (key, value) VALUES (?, ?)", list(meta.items()))
         conn.commit()
         fk = conn.execute("PRAGMA foreign_key_check").fetchall()

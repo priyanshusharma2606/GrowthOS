@@ -12,7 +12,7 @@ from xlsxwriter.utility import xl_rowcol_to_cell
 
 from . import analytics as A
 from . import db
-from .config import APP_NAME, APP_SUBTITLE, DISCLAIMER, GROUP_NAME, SNAPSHOT_DATE
+from .config import APP_NAME, APP_SUBTITLE
 from .discounts import discount_scenario, unit_pre_ad_contribution
 from .metrics import safe_ratio
 
@@ -41,12 +41,15 @@ def build_workbook(conn: sqlite3.Connection, year: int, month: int, path: Path) 
     if rows.empty:
         raise ValueError(f"No data for {year}-{month:02d}")
     meta = db.meta(conn)
+    di = db.info(conn)
+    DISCLAIMER = di.disclaimer  # noqa: N806  (dataset-aware: demo or uploaded)
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp.xlsx")
     wb = xlsxwriter.Workbook(str(tmp), {"strings_to_numbers": False})
     wb.set_properties({"title": f"{APP_NAME} {scope.start:%B %Y}", "subject": DISCLAIMER, "author": APP_NAME,
-                       "comments": "Synthetic data. Independent portfolio demo. No affiliation with any real company."})
+                       "comments": ("Data uploaded by the user; not audited by GrowthOS." if di.uploaded else
+                                    "Synthetic data. Independent portfolio demo. No affiliation with any real company.")})
     F = {
         "title": wb.add_format({"bold": True, "font_size": 16, "font_color": "#0F5F5C"}),
         "h": wb.add_format({"bold": True, "bg_color": "#0F5F5C", "font_color": "#FFFFFF", "border": 1, "text_wrap": True, "valign": "top"}),
@@ -71,16 +74,18 @@ def build_workbook(conn: sqlite3.Connection, year: int, month: int, path: Path) 
     ws.write(0, 0, f"{APP_NAME} · {scope.start:%B %Y}", F["title"])
     ws.write(1, 0, banner, F["note"])
     info = [
-        ("Company", GROUP_NAME + " — invented group with three invented brands."),
+        ("Company", di.company + (" — data uploaded by the user." if di.uploaded else " — invented group with three invented brands.")),
         ("Period", f"{scope.start:%d %b %Y} – {scope.end:%d %b %Y} ({scope.days} days), all brands, categories, SKUs and channels."),
-        ("Data status", f"Simulated (seed {meta.get('seed')}, generator {meta.get('generator_version')}, content hash {meta.get('content_hash')}). "
-                        f"Demo snapshot {SNAPSHOT_DATE:%d %b %Y}."),
+        ("Data status", (f"Uploaded by the user, not audited (content hash {meta.get('content_hash')}). Snapshot {di.snapshot:%d %b %Y}."
+                         if di.uploaded else
+                         f"Simulated (seed {meta.get('seed')}, generator {meta.get('generator_version')}, content hash {meta.get('content_hash')}). "
+                         f"Demo snapshot {di.snapshot:%d %b %Y}.")),
         ("Generated", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")),
         ("Sales Detail", "One row per day × SKU × channel for the month, including zero-sale and unlisted rows. Net units, net revenue, "
                          "pre-ad contribution and contribution are live formulas."),
         ("SKU Profit / Channel Profit", "Live SUMIFS rollups of Sales Detail. Margin = contribution ÷ net revenue (weighted)."),
         ("Discount Analysis", "Values exported from the GrowthOS matching engine (same SKU, channel and weekday; ±28 days; ≥2 controls). Association only."),
-        ("Inventory", f"Current-risk appendix at the {SNAPSHOT_DATE:%d %b %Y} snapshot. It is NOT month-end closing stock and is excluded from monthly totals."),
+        ("Inventory", f"Current-risk appendix at the {di.snapshot:%d %b %Y} snapshot. It is NOT month-end closing stock and is excluded from monthly totals."),
         ("Pricing Lab", "Editable yellow cells (with validation). Same formulas as the app's what-if panel."),
         ("Formulas", "Net revenue = gross − discount − refunds. Pre-ad contribution = net revenue − COGS − fees − fulfillment − return handling. "
                      "Contribution profit = pre-ad contribution − ads. This is not statutory net profit (no overheads, tax, depreciation, financing)."),
@@ -200,12 +205,14 @@ def build_workbook(conn: sqlite3.Connection, year: int, month: int, path: Path) 
     for j, h in enumerate(heads):
         da_ws.write(2, j, h, F["h"])
     pair20 = None
-    for i, tier in enumerate((1000, 2000, 3000), start=3):
+    tiers3 = A.report_tiers(conn)
+    t20 = A.default_tier(tiers3)
+    for i, tier in enumerate(tiers3, start=3):
         d = A.discount_analysis(conn, scope, tier)
         s = d["summary"]
-        if tier == 2000:
+        if tier == t20:
             pair20 = d["pairs"]
-        da_ws.write(i, 0, f"{tier // 100}% off")
+        da_ws.write(i, 0, f"{tier / 100:g}% off")
         vals = [s["matched_days"], s["unique_control_days"], s["unmatched_days"]]
         for j, v in enumerate(vals, start=1):
             da_ws.write_number(i, j, v, F["int"])
@@ -221,7 +228,7 @@ def build_workbook(conn: sqlite3.Connection, year: int, month: int, path: Path) 
     da_ws.conditional_format("I4:I6", {"type": "cell", "criteria": "<", "value": 0, "format": F["red"]})
     da_ws.write(7, 0, "Association, not causation. Seasonality, campaign timing, control reuse and higher promo-day ad spend can bias results.", F["note"])
     if pair20 is not None and not pair20.empty:
-        da_ws.write(9, 0, "20% tier by SKU × channel", F["bold"])
+        da_ws.write(9, 0, f"{t20 / 100:g}% tier by SKU × channel", F["bold"])
         ph = ["SKU", "Channel", "Promo days", "Matched", "Unmatched", "Units vs baseline", "Contribution gap ₹", "Outcome"]
         for j, h in enumerate(ph):
             da_ws.write(10, j, h, F["h"])
@@ -255,7 +262,7 @@ def build_workbook(conn: sqlite3.Connection, year: int, month: int, path: Path) 
     # ------------------------------------------------------------ Inventory
     inv_ws = wb.add_worksheet("Inventory")
     inv, _ = A.inventory_plan(conn)
-    inv_ws.write(0, 0, f"Current-risk appendix · snapshot {SNAPSHOT_DATE:%d %b %Y} · pooled all channels · NOT {scope.start:%B} closing stock", F["bold"])
+    inv_ws.write(0, 0, f"Current-risk appendix · snapshot {di.snapshot:%d %b %Y} · pooled all channels · NOT {scope.start:%B} closing stock", F["bold"])
     ih = [("SKU", "sku"), ("Product", "product_name"), ("Status", "status"), ("Available", "available"), ("Inbound (30 d)", "inbound_units"),
           ("Forecast/day", "daily_forecast"), ("Days of cover", "days_cover"), ("Runout", "runout_label"), ("Lead days", "lead_days"),
           ("Safety stock", "safety_stock"), ("Suggested order", "suggested_order"), ("Contribution at risk ₹ (est.)", "contribution_at_risk_paise"),
@@ -302,7 +309,23 @@ def build_workbook(conn: sqlite3.Connection, year: int, month: int, path: Path) 
     return path
 
 
-def pricing_defaults(conn: sqlite3.Connection, scope, sku: str = "AUR-FW-01", channel: str = "Amazon") -> dict:
+def _default_pair(conn: sqlite3.Connection, scope) -> tuple[str, str]:
+    """Demo default (the ₹299 hero face wash on Amazon) or, for other data, the pair with the most full-price units."""
+    prods, chans = db.products(conn), db.channels(conn)
+    if "AUR-FW-01" in set(prods["sku"]) and "Amazon" in set(chans["name"]):
+        return "AUR-FW-01", "Amazon"
+    rows = db.load_rows(conn, db.Scope(scope.start, scope.end))
+    full = rows[rows["discount_bps"] == 0].groupby(["sku", "channel"])["shipped_units"].sum()
+    if len(full) and full.max() > 0:
+        sku, ch = full.idxmax()
+        return str(sku), str(ch)
+    pairs = db.listings(conn)
+    return (str(pairs.iloc[0]["sku"]), str(pairs.iloc[0]["channel"])) if len(pairs) else (prods["sku"].iloc[0], chans["name"].iloc[0])
+
+
+def pricing_defaults(conn: sqlite3.Connection, scope, sku: Optional[str] = None, channel: Optional[str] = None) -> dict:
+    if sku is None or channel is None:
+        sku, channel = _default_pair(conn, scope)
     p = db.products(conn).set_index("sku").loc[sku]
     ch = db.channels(conn).set_index("name").loc[channel]
     rows = db.load_rows(conn, db.Scope(scope.start, scope.end, skus=(sku,), channels=(channel,)))

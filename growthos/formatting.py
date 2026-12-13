@@ -77,9 +77,9 @@ def pp(x: Optional[float], decimals: int = 1) -> str:
     return f"{x:+.{decimals}f} pp"
 
 
-def csv_bytes(df) -> bytes:
-    """CSV export with the synthetic-data disclaimer as the first column on every row."""
+def csv_bytes(df, disclaimer: str | None = None) -> bytes:
+    """CSV export with the dataset disclaimer (synthetic demo by default) as the first column on every row."""
     from .config import DISCLAIMER
     out = df.copy()
-    out.insert(0, "disclaimer", DISCLAIMER)
+    out.insert(0, "disclaimer", disclaimer or DISCLAIMER)
     return out.to_csv(index=False).encode("utf-8")

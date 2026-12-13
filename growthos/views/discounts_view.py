@@ -8,12 +8,12 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from growthos import db
-from growthos.config import AMBER, MIN_MATCHED_DAYS, SNAPSHOT_DATE, TEAL
+from growthos import analytics as A
+from growthos.config import AMBER, MIN_MATCHED_DAYS, TEAL
 from growthos.discounts import LIMITATIONS, discount_scenario, unit_pre_ad_contribution
 from growthos.formatting import inr, num, pct
 from growthos.views import common as C
 
-TIERS = {"10% off": 1000, "20% off": 2000, "30% off": 3000}
 
 
 def render() -> None:
@@ -22,8 +22,18 @@ def render() -> None:
                               "Each promotion day is compared with full-price days of the same SKU, channel and weekday within ±28 days."):
         return
     st.markdown("### When we offered a discount, did we earn more or merely sell more?")
-    tier_label = st.radio("Discount tier", list(TIERS), index=1, horizontal=True, key="disc_tier")
-    tier = TIERS[tier_label]
+    tiers = {f"{t / 100:g}% off": t for t in A.discount_tiers(C.conn())}
+    if not tiers:
+        st.info("There are no discounted sales in this data, so there is nothing to compare. "
+                "The what-if calculator below still works.")
+        _what_if(scope)
+        return
+    labels = list(tiers)
+    default = labels.index(f"{A.default_tier(list(tiers.values())) / 100:g}% off")
+    if st.session_state.get("disc_tier") not in labels:
+        st.session_state.pop("disc_tier", None)
+    tier_label = st.radio("Discount tier", labels, index=default, horizontal=True, key="disc_tier")
+    tier = tiers[tier_label]
     da = C.discount(C.dv(), scope, tier)
     s = da["summary"]
     c = st.columns(4)
@@ -36,7 +46,8 @@ def render() -> None:
         st.warning(f"**Insufficient data** for a directional summary: {s['matched_days']} matched days "
                    f"(need {MIN_MATCHED_DAYS}); {s['treated_days']} promotion days at {tier_label} in scope.")
         if st.button("Widen to last 90 days to snapshot", key="widen"):
-            C.set_dates(SNAPSHOT_DATE - timedelta(days=89), SNAPSHOT_DATE)
+            lo, snap = C.dataset().bounds
+            C.set_dates(max(lo, snap - timedelta(days=89)), snap)
             st.rerun()
     else:
         o, e = s["obs"], s["exp"]
@@ -85,8 +96,7 @@ def _matches_csv(m: pd.DataFrame) -> bytes:
     for c in ("obs_revenue", "obs_contribution", "exp_revenue", "exp_contribution"):
         out[c.replace("_", "_") + "_rupees"] = out[c] / 100
         out = out.drop(columns=c)
-    from ..formatting import csv_bytes
-    return csv_bytes(out)
+    return C.csv(out)
 
 
 def _what_if(scope) -> None:

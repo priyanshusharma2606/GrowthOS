@@ -13,7 +13,8 @@ from typing import Optional, Sequence
 
 import pandas as pd
 
-from .config import DB_PATH, DEFAULT_END, DEFAULT_START, HISTORY_START, LOG_DIR, SNAPSHOT_DATE, SQL_DIR
+from .config import (DB_PATH, DEFAULT_END, DEFAULT_START, DISCLAIMER, GROUP_NAME, HISTORY_START, LOG_DIR, SNAPSHOT_DATE,
+                     SQL_DIR)
 
 log = logging.getLogger("growthos")
 _init_lock = threading.Lock()
@@ -85,6 +86,36 @@ def meta(conn: sqlite3.Connection) -> dict[str, str]:
     return dict(conn.execute("SELECT key, value FROM meta").fetchall())
 
 
+@dataclass(frozen=True)
+class DatasetInfo:
+    """What the open database holds: demo (synthetic) data or a company's uploaded data."""
+    history_start: date
+    snapshot: date
+    company: str
+    uploaded: bool
+
+    @property
+    def disclaimer(self) -> str:
+        if self.uploaded:
+            return f"{self.company} · Uploaded data · Private to this session"
+        return DISCLAIMER
+
+    @property
+    def bounds(self) -> tuple[date, date]:
+        return self.history_start, self.snapshot
+
+
+def info(conn: sqlite3.Connection) -> DatasetInfo:
+    m = meta(conn)
+    uploaded = m.get("source") == "upload"
+    return DatasetInfo(
+        history_start=date.fromisoformat(m.get("history_start", HISTORY_START.isoformat())),
+        snapshot=date.fromisoformat(m.get("snapshot_date", SNAPSHOT_DATE.isoformat())),
+        company=m.get("company", GROUP_NAME) if uploaded else GROUP_NAME,
+        uploaded=uploaded,
+    )
+
+
 # ------------------------------------------------------------------ scope ---
 
 @dataclass(frozen=True)
@@ -97,11 +128,12 @@ class Scope:
     skus: tuple[str, ...] = ()
     channels: tuple[str, ...] = ()
 
-    def validate(self) -> Optional[str]:
+    def validate(self, bounds: Optional[tuple[date, date]] = None) -> Optional[str]:
+        lo, hi = bounds or (HISTORY_START, SNAPSHOT_DATE)
         if self.start > self.end:
             return "Start date is after end date."
-        if self.start < HISTORY_START or self.end > SNAPSHOT_DATE:
-            return f"Dates must lie between {HISTORY_START:%d %b %Y} and {SNAPSHOT_DATE:%d %b %Y}."
+        if self.start < lo or self.end > hi:
+            return f"Dates must lie between {lo:%d %b %Y} and {hi:%d %b %Y}."
         return None
 
     @property
@@ -123,7 +155,7 @@ class Scope:
         return " · ".join(parts)
 
 
-def prior_scope(scope: Scope) -> tuple[Optional[Scope], str]:
+def prior_scope(scope: Scope, history_start: date = HISTORY_START) -> tuple[Optional[Scope], str]:
     """Comparison period. Full calendar month → previous calendar month; else preceding equal length."""
     s, e = scope.start, scope.end
     full_month = s.day == 1 and (e + timedelta(days=1)).day == 1 and s.month == e.month and s.year == e.year
@@ -135,7 +167,7 @@ def prior_scope(scope: Scope) -> tuple[Optional[Scope], str]:
         pe = s - timedelta(days=1)
         ps = pe - timedelta(days=scope.days - 1)
         label = f"vs preceding {scope.days} days ({ps:%d %b} – {pe:%d %b %Y})"
-    if ps < HISTORY_START:
+    if ps < history_start:
         return None, "No comparison: prior period precedes available history"
     return scope.with_dates(ps, pe), label
 
@@ -188,7 +220,8 @@ def listings(conn: sqlite3.Connection) -> pd.DataFrame:
         "SELECT l.sku, c.name AS channel FROM listings l JOIN channels c USING (channel_id)", conn)
 
 
-def inventory(conn: sqlite3.Connection, as_of: date = SNAPSHOT_DATE) -> pd.DataFrame:
+def inventory(conn: sqlite3.Connection, as_of: Optional[date] = None) -> pd.DataFrame:
+    as_of = as_of or info(conn).snapshot
     return pd.read_sql_query("SELECT * FROM inventory_snapshot WHERE as_of = ?", conn, params=[as_of.isoformat()])
 
 
@@ -196,7 +229,8 @@ def inbound(conn: sqlite3.Connection) -> pd.DataFrame:
     return pd.read_sql_query("SELECT * FROM inbound ORDER BY eta, shipment_id", conn)
 
 
-def demand_history(conn: sqlite3.Connection, skus: Optional[Sequence[str]], end: date = SNAPSHOT_DATE) -> pd.DataFrame:
+def demand_history(conn: sqlite3.Connection, skus: Optional[Sequence[str]], end: Optional[date] = None) -> pd.DataFrame:
     """Pooled daily shipped units per SKU (all channels) up to `end` with availability."""
+    end = end or info(conn).snapshot
     params = {"end": end.isoformat(), "skus": None if skus is None else json.dumps(list(skus))}
     return run_sql(conn, "demand_history", params)

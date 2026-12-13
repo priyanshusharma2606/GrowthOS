@@ -28,7 +28,7 @@ from reportlab.platypus import (KeepTogether, PageBreak, Paragraph, SimpleDocTem
 
 from . import analytics as A
 from . import db
-from .config import (APP_NAME, APP_SUBTITLE, DB_PATH, DISCLAIMER, GROUP_NAME, OUTPUT_DIR, SAMPLES_DIR, SNAPSHOT_DATE)
+from .config import APP_NAME, APP_SUBTITLE, DB_PATH, OUTPUT_DIR, SAMPLES_DIR
 from .formatting import inr as _inr, num, pct, pp
 
 TEAL = colors.HexColor("#0F5F5C")
@@ -71,12 +71,13 @@ def build_pack(conn: sqlite3.Connection, year: int, month: int) -> dict:
     L = A.leaders(skus)
     brands = A.brand_table(conn, scope)
     ch = A.channel_table(s["rows"])
-    disc = {t: A.discount_analysis(conn, scope, t)["summary"] for t in (1000, 2000, 3000)}
+    disc = {t: A.discount_analysis(conn, scope, t)["summary"] for t in A.report_tiers(conn)}
     mk = A.marketing(conn, scope)
     cards = A.decision_cards(conn, scope)
     inv, _ = A.inventory_plan(conn)
     return {"scope": scope, "summary": s, "skus": skus, "leaders": L, "brands": brands, "channels": ch,
-            "discounts": disc, "marketing": mk, "cards": cards, "inventory": inv, "meta": db.meta(conn)}
+            "discounts": disc, "marketing": mk, "cards": cards, "inventory": inv, "meta": db.meta(conn),
+            "info": db.info(conn)}
 
 
 # ------------------------------------------------------------------- pdf ---
@@ -142,12 +143,14 @@ def render_pdf(pack: dict, path: Path) -> Path:
     L = pack["leaders"]
     gen = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     period = f"{scope.start:%d %b %Y} to {scope.end:%d %b %Y}"
+    di = pack["info"]
+    disclaimer = di.disclaimer
 
     def on_page(canvas, doc):
         canvas.saveState()
         canvas.setFont("Helvetica", 7.5)
         canvas.setFillColor(MUTED)
-        canvas.drawString(15 * mm, 10 * mm, _t(f"{APP_NAME} · {DISCLAIMER} · {period} · Generated {gen}"))
+        canvas.drawString(15 * mm, 10 * mm, _t(f"{APP_NAME} · {disclaimer} · {period} · Generated {gen}"))
         canvas.drawRightString(195 * mm, 10 * mm, f"Page {doc.page}")
         canvas.setStrokeColor(TEAL)
         canvas.setLineWidth(1.2)
@@ -155,12 +158,14 @@ def render_pdf(pack: dict, path: Path) -> Path:
         canvas.restoreState()
 
     doc = SimpleDocTemplate(str(tmp), pagesize=A4, leftMargin=15 * mm, rightMargin=15 * mm, topMargin=14 * mm, bottomMargin=16 * mm,
-                            title=f"{APP_NAME} monthly report {scope.start:%B %Y}", author=APP_NAME, subject=DISCLAIMER)
+                            title=f"{APP_NAME} monthly report {scope.start:%B %Y}", author=APP_NAME, subject=disclaimer)
     E = []
     E.append(P(f"{APP_NAME} · Monthly report · {scope.start:%B %Y}", st["h1"]))
-    E.append(P(f"{APP_SUBTITLE}. {GROUP_NAME}. <b>{DISCLAIMER}.</b> Period {period} ({scope.days} days), all brands, "
-                       f"SKUs and channels. Data status: simulated, seed {pack['meta'].get('seed')}, content hash {pack['meta'].get('content_hash')}.",
-                       st["small"]))
+    status = (f"Data status: uploaded by the user and not audited by GrowthOS, content hash {pack['meta'].get('content_hash')}."
+              if di.uploaded else
+              f"Data status: simulated, seed {pack['meta'].get('seed')}, content hash {pack['meta'].get('content_hash')}.")
+    E.append(P(f"{APP_SUBTITLE}. {di.company}. <b>{disclaimer}.</b> Period {period} ({scope.days} days), all brands, "
+                       f"SKUs and channels. {status}", st["small"]))
     E.append(Spacer(1, 4))
 
     # executive summary
@@ -222,11 +227,11 @@ def render_pdf(pack: dict, path: Path) -> Path:
     drow = [["Tier", "Matched", "Unmatched", "Units/day promo | base", "Contribution/day promo | base", "Total gap", "Outcome"]]
     for t, sm in pack["discounts"].items():
         if sm.get("obs"):
-            drow.append([f"{t // 100}%", num(sm["matched_days"]), num(sm["unmatched_days"]),
+            drow.append([f"{t / 100:g}%", num(sm["matched_days"]), num(sm["unmatched_days"]),
                          f"{sm['obs']['units']:.1f} vs {sm['exp']['units']:.1f}",
                          f"{inr(sm['obs']['contribution'])} vs {inr(sm['exp']['contribution'])}", inr(sm["contribution_gap"]), sm["label"]])
         else:
-            drow.append([f"{t // 100}%", num(sm["matched_days"]), num(sm["unmatched_days"]), "N/A", "N/A", "N/A", sm["label"]])
+            drow.append([f"{t / 100:g}%", num(sm["matched_days"]), num(sm["unmatched_days"]), "N/A", "N/A", "N/A", sm["label"]])
     E.append(_table(drow, [10 * mm, 16 * mm, 19 * mm, 34 * mm, 44 * mm, 24 * mm, 33 * mm]))
     E.append(P("Each promotion day is compared with full-price days of the same SKU, channel and weekday within ±28 days inside the month "
                        "(≥2 controls; ≥5 matched days for a directional label). Seasonality, timing, control reuse and higher promo-day ads limit "
@@ -248,7 +253,7 @@ def render_pdf(pack: dict, path: Path) -> Path:
     E.append(P("Three prioritised actions", st["h2"]))
     arows = [["#", "Action", "Owner · horizon", "Impact (assumption)", "Risk", "Success metric"]]
     for i, c in enumerate(pack["cards"][:3], start=1):
-        extra = " (current risk at the 12 Dec 2026 snapshot)" if c["kind"] == "Inventory" else ""
+        extra = f" (current risk at the {pack['info'].snapshot:%d %b %Y} snapshot)" if c["kind"] == "Inventory" else ""
         arows.append([str(i), P(f"<b>{c['title']}</b>{extra}. {c['action']}", st["cell"]),
                       P(f"{c['owner']} · {c['horizon']}", st["cell"]),
                       P(c["impact"].replace("₹", "INR "), st["cell"]), P(c["downside"], st["cell"]),
@@ -259,7 +264,7 @@ def render_pdf(pack: dict, path: Path) -> Path:
 
     # page 3: inventory appendix (dated, separate)
     E.append(PageBreak())
-    E.append(P(f"Appendix · Current inventory risk at the {SNAPSHOT_DATE:%d %b %Y} snapshot", st["h2"]))
+    E.append(P(f"Appendix · Current inventory risk at the {di.snapshot:%d %b %Y} snapshot", st["h2"]))
     E.append(P(f"This is a separate, dated current-risk view. It is <b>not</b> {scope.start:%B} closing stock and is excluded from the "
                        "historical totals above. Pooled stock across all channels; forecasts are simulations.", st["small"]))
     inv = pack["inventory"]
@@ -278,11 +283,12 @@ def summary_text(pack: dict) -> list[str]:
     """Accessible plain-text summary shown in the app."""
     s, L = pack["summary"], pack["leaders"]
     cur, comp = s["current"], s["comparison"]
-    sm = pack["discounts"][2000]
+    t20 = A.default_tier(list(pack["discounts"]))
+    sm = pack["discounts"][t20]
     out = [f"Net revenue {_inr(cur['net_revenue_paise'])}, contribution profit {_inr(cur['contribution_paise'])}, margin {pct(cur['margin'])}.",
            f"Most units: {L['units']['product_name']}; highest revenue: {L['revenue']['product_name']}; highest contribution: {L['contribution']['product_name']}.",
            f"Best brand: {pack['brands'].iloc[0]['brand']}; best channel: {pack['channels'].iloc[0]['channel']}.",
-           f"20% promotions: {sm['label'].lower()} ({sm['matched_days']} matched days)."]
+           f"{t20 / 100:g}% promotions: {sm['label'].lower()} ({sm['matched_days']} matched days)."]
     if s["prior"]:
         out.insert(1, f"Versus {s['prior_scope'].start:%B %Y}: revenue/day {pct(comp['net_revenue_paise'].get('daily_pct'), signed=True)}, "
                       f"contribution/day {pct(comp['contribution_paise'].get('daily_pct'), signed=True)}, margin {pp(comp['margin_pp'])}.")
@@ -327,7 +333,7 @@ def generate_month(conn: sqlite3.Connection, year: int, month: int, out_dir: Pat
 
 def ensure_latest(conn: sqlite3.Connection, out_dir: Path = OUTPUT_DIR) -> dict:
     """Startup hook: render the latest complete month if missing or stale. Not a background scheduler."""
-    y, m = A.latest_complete_month()
+    y, m = A.latest_complete_month(db.info(conn).snapshot)
     return generate_month(conn, y, m, out_dir)
 
 
@@ -349,10 +355,10 @@ def main(argv: Optional[list[str]] = None) -> int:
         y, m = a.month.split("-")
         months = [(int(y), int(m))]
         if months[0] not in A.complete_months(conn):
-            print(f"{a.month} is not a complete month in the data (latest complete: {A.latest_complete_month()})", file=sys.stderr)
+            print(f"{a.month} is not a complete month in the data (latest complete: {A.latest_complete_month(db.info(conn).snapshot)})", file=sys.stderr)
             return 2
     else:
-        months = [A.latest_complete_month()]
+        months = [A.latest_complete_month(db.info(conn).snapshot)]
     for y, m in months:
         r = generate_month(conn, y, m, Path(a.out), a.force)
         print(f"{r['month']}: {r['status']} -> {r['pdf'].name}, {r['xlsx'].name}")

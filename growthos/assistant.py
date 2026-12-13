@@ -11,7 +11,7 @@ import re
 import sqlite3
 from dataclasses import dataclass, field, replace
 from datetime import date
-from typing import Optional
+from typing import Optional, Sequence
 
 import pandas as pd
 
@@ -116,6 +116,28 @@ EXAMPLES = [
     "Which products are losing money after ads?",
 ]
 
+
+def examples(conn: sqlite3.Connection) -> list[str]:
+    """Example questions that fit the open dataset (the fixed list for the demo)."""
+    di = db.info(conn)
+    if not di.uploaded:
+        return EXAMPLES
+    out = list(EXAMPLES)
+    top = conn.execute("""SELECT p.product_name, COUNT(DISTINCT l.channel_id) AS n, SUM(s.shipped_units) AS u
+                          FROM products p JOIN listings l USING (sku) JOIN daily_sales s ON s.sku = p.sku
+                          GROUP BY p.sku ORDER BY n DESC, u DESC LIMIT 1""").fetchone()
+    out[2] = f"Compare {top[0]} across channels." if top else "Which channel has the weakest margin?"
+    tiers = A.discount_tiers(conn)
+    out[4] = (f"Did {A.default_tier(tiers) / 100:g}% discounts increase contribution or just volume?" if tiers
+              else "Which products are losing money after ads?")
+    y, m = A.latest_complete_month(di.snapshot)
+    py, pm = (y - 1, 12) if m == 1 else (y, m - 1)
+    if date(py, pm, 1) >= di.history_start:
+        out[7] = f"How did {calendar.month_name[m]} {y} compare with {calendar.month_name[pm]} {py}?"
+    else:
+        out[7] = "Which brand had the largest contribution decline?"
+    return list(dict.fromkeys(out))
+
 CHANNEL_SYNONYMS = {"amazon": "Amazon", "nykaa": "Nykaa", "blinkit": "Blinkit", "d2c": "D2C Website",
                     "website": "D2C Website", "own site": "D2C Website", "offline": "Offline Retail",
                     "retail": "Offline Retail", "modern trade": "Offline Retail"}
@@ -198,18 +220,34 @@ class Entities:
     unknown: list[str] = field(default_factory=list)
 
 
-def extract(text: str, products: pd.DataFrame) -> Entities:
+def _vocab(names, synonyms: dict[str, str], first_word: bool = False) -> dict[str, str]:
+    """Lower-case phrase → canonical name, from the open dataset plus static synonyms whose target exists in it."""
+    names = [str(n) for n in names]
+    out = {n.lower(): n for n in names}
+    for n in (names if first_word else []):  # first word of a multi-word name ("kesari" → "Kesari Labs") when it is distinctive
+        first = n.split()[0].lower()
+        if len(first) >= 4 and first not in out and sum(x.split()[0].lower() == first for x in names) == 1:
+            out[first] = n
+    out.update({k: v for k, v in synonyms.items() if v in names and k not in out})
+    return out
+
+
+def extract(text: str, products: pd.DataFrame, channels: Optional[Sequence[str]] = None,
+            snapshot: date = SNAPSHOT_DATE) -> Entities:
+    """Entities are matched only against allowlists built from the open dataset (never executed)."""
     t = text.lower().replace("₹", " ₹ ")
     e = Entities()
-    for k, v in CHANNEL_SYNONYMS.items():
+    channels = list(channels) if channels is not None else list(CHANNEL_SYNONYMS.values())
+    for k, v in sorted(_vocab(channels, CHANNEL_SYNONYMS).items(), key=lambda kv: -len(kv[0])):
         if re.search(rf"\b{re.escape(k)}\b", t) and v not in e.channels:
             e.channels.append(v)
-    e.unknown += [w.title() for w in UNKNOWN_CHANNELS if re.search(rf"\b{w}\b", t)]
-    for k, v in BRANDS.items():
-        if k in t and v not in e.brands:
+    known = {c.lower() for c in channels}
+    e.unknown += [w.title() for w in UNKNOWN_CHANNELS if w not in known and re.search(rf"\b{w}\b", t)]
+    for k, v in _vocab(sorted(products["brand"].unique()), BRANDS, first_word=True).items():
+        if re.search(rf"\b{re.escape(k)}\b", t) and v not in e.brands:
             e.brands.append(v)
-    for k, v in CATEGORY_SYNONYMS.items():
-        if re.search(rf"\b{k}\b", t) and v not in e.categories:
+    for k, v in _vocab(sorted(products["category"].unique()), CATEGORY_SYNONYMS).items():
+        if re.search(rf"\b{re.escape(k)}\b", t) and v not in e.categories:
             e.categories.append(v)
     m = re.search(r"(\d{1,2})\s*(%|percent|per cent)", t)
     if m:
@@ -227,13 +265,15 @@ def extract(text: str, products: pd.DataFrame) -> Entities:
         e.budget_paise = int(round(val * 100))
     for mm in re.finditer(r"\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b(?:\s+(20\d\d))?", t):
         mon = MONTHS.get(mm.group(1)[:3]) or MONTHS.get(mm.group(1))
-        yr = int(mm.group(2)) if mm.group(2) else (SNAPSHOT_DATE.year if mon <= SNAPSHOT_DATE.month else SNAPSHOT_DATE.year - 1)
+        yr = int(mm.group(2)) if mm.group(2) else (snapshot.year if mon <= snapshot.month else snapshot.year - 1)
         e.months.append((yr, mon))
-    # SKU codes
+    # SKU codes: any code from the dataset; unknown demo-format codes are reported back
+    by_lower = {str(k).lower(): k for k in products["sku"]}
+    for low, code in by_lower.items():
+        if re.search(rf"(?<![\w-]){re.escape(low)}(?![\w-])", t) and code not in e.skus:
+            e.skus.append(code)
     for code in re.findall(r"\b([a-z]{3}-[a-z]{2}-\d{2})\b", t):
-        if code.upper() in set(products["sku"]):
-            e.skus.append(code.upper())
-        else:
+        if code not in by_lower:
             e.unknown.append(code.upper())
     # price + category → product
     prices = [int(p) for p in re.findall(r"₹\s*(\d{2,4})\b", t)] + [int(p) for p in re.findall(r"\b(\d{3})\s+(?:face|shampoo|sunscreen|cream|lotion)", t)]
@@ -317,24 +357,48 @@ def _apply_overrides(scope: Scope, e: Entities, intent: str) -> tuple[Scope, lis
     return s, ov
 
 
+def mask_entities(text: str, products: pd.DataFrame, channels: Sequence[str]) -> str:
+    """Replace the dataset's own product, SKU, brand, channel and category names with generic words the intent
+    model knows, so a question about 'Masala Chips on Flipkart' reads like one about 'the product on amazon'."""
+    subs: list[tuple[str, str]] = []
+    subs += [(n, "the product") for n in products["product_name"]] + [(k, "the product") for k in products["sku"]]
+    subs += [(b, "brand") for b in products["brand"].unique()] + [(c, "channel") for c in channels]
+    subs += [(c, "products") for c in products["category"].unique()]
+    words = {str(n).split()[0].lower(): "the product" for n in products["product_name"] if len(str(n).split()[0]) >= 4}
+    out = text
+    for phrase, rep in sorted(subs, key=lambda x: -len(str(x[0]))):
+        out = re.sub(rf"(?<![\w-]){re.escape(str(phrase))}(?![\w-])", rep, out, flags=re.IGNORECASE)
+    for w, rep in words.items():
+        out = re.sub(rf"\b{re.escape(w)}\b", rep, out, flags=re.IGNORECASE)
+    return out
+
+
 def ask(conn: sqlite3.Connection, question: str, scope: Scope) -> Answer:
     q = (question or "").strip()
     if not q:
-        return Answer("empty", 0.0, "Type a question or pick one of the examples.", supported=False, choices=EXAMPLES)
+        return Answer("empty", 0.0, "Type a question or pick one of the examples.", supported=False, choices=examples(conn))
     if len(q) > 500:
         q = q[:500]
-    intent, conf = model().predict(q)
     prods = db.products(conn)
-    e = extract(q, prods)
+    di = db.info(conn)
+    chans = db.channels(conn)["name"].tolist()
+    intent, conf = model().predict(q)
+    if di.uploaded:  # the classifier was trained on demo wording: also score a copy with the company's names masked
+        masked = mask_entities(q, prods, chans)
+        if masked != q:
+            i2, c2 = model().predict(masked)
+            if c2 > conf:
+                intent, conf = i2, c2
+    e = extract(q, prods, chans, di.snapshot)
     if intent == "out_of_scope" or conf < THRESHOLD:
-        return Answer("unsupported", conf, "I can only answer questions about GrowthOS's simulated sales, profit, discounts, "
-                      "inventory and marketing tests. Try one of these:", choices=EXAMPLES, supported=False)
+        return Answer("unsupported", conf, "I can only answer questions about the sales, profit, discounts, "
+                      "inventory and marketing tests. Try one of these:", choices=examples(conn), supported=False)
     if e.unknown:
-        return Answer(intent, conf, f"No match for {', '.join(e.unknown)} in GrowthOS. Known channels: Amazon, Nykaa, Blinkit, "
-                      "D2C Website, Offline Retail. Product names and SKU codes are listed on Product & Channel Profit.",
-                      supported=False, choices=EXAMPLES[:3])
+        return Answer(intent, conf, f"No match for {', '.join(e.unknown)} in GrowthOS. Known channels: {', '.join(chans)}. "
+                      "Product names and SKU codes are listed on Product & Channel Profit.",
+                      supported=False, choices=examples(conn)[:3])
     s, ov = _apply_overrides(scope, e, intent)
-    err = s.validate()
+    err = s.validate(di.bounds)
     if err:
         return Answer(intent, conf, f"Invalid period: {err}", supported=False)
     fn = HANDLERS[intent]
@@ -342,6 +406,10 @@ def ask(conn: sqlite3.Connection, question: str, scope: Scope) -> Answer:
     ans.intent, ans.confidence = intent, conf
     ans.overrides = ov + ans.overrides
     ans.scope = ans.scope or s.describe()
+    if di.uploaded:  # wording for a company's own data
+        ans.caveat = (ans.caveat.replace(" Simulated fees, not real marketplace terms.", " Fees are the rates in your channels file.")
+                      .replace(" Simulated data.", "").replace("simulated ", ""))
+        ans.conclusion = ans.conclusion.replace("simulated ", "")
     return ans
 
 
@@ -436,9 +504,13 @@ def _weakest_channel(conn, s, e) -> Answer:
 
 
 def _discount_effect(conn, s, e) -> Answer:
-    tier = e.tier_bps if e.tier_bps in (1000, 2000, 3000) else 2000
-    if e.tier_bps and e.tier_bps not in (1000, 2000, 3000):
-        return Answer("", 0, f"No {e.tier_bps // 100}% tier exists. GrowthOS promotions use exact 10%, 20% and 30% tiers.", supported=False)
+    tiers = A.discount_tiers(conn)
+    if not tiers:
+        return Answer("", 0, "No discounted sales exist in this data, so there is nothing to compare.", supported=False)
+    if e.tier_bps and e.tier_bps not in tiers:
+        return Answer("", 0, f"No {e.tier_bps / 100:g}% tier exists. Promotions in this data use exact "
+                      + ", ".join(f"{t / 100:g}%" for t in tiers) + " tiers.", supported=False)
+    tier = e.tier_bps or A.default_tier(tiers)
     da = A.discount_analysis(conn, s, tier)
     sm = da["summary"]
     ov = [f"Tier → {tier // 100}%"] if e.tier_bps else []
@@ -468,13 +540,13 @@ def _stockout_risk(conn, s, e) -> Answer:
     if risk.empty:
         concl = f"No product in scope is projected to run out in the next {horizon} days."
     else:
-        concl = (f"{len(risk)} product(s) could run out within {horizon} days of the {SNAPSHOT_DATE:%d %b %Y} snapshot: "
+        concl = (f"{len(risk)} product(s) could run out within {horizon} days of the {db.info(conn).snapshot:%d %b %Y} snapshot: "
                  + "; ".join(f"{r.product_name} ({r.runout_label}, {r.status.lower()})" for r in risk.itertuples()) + ".")
     figs = [f"{r.sku}: available {num(r.available)}, forecast {r.daily_forecast:.1f}/day, suggested order {num(r.suggested_order)}"
             + (f", late receipt {r.late_receipts}" if r.late_receipts else "") for r in risk.itertuples()]
     ev = risk[["sku", "product_name", "status", "available", "inbound_units", "daily_forecast", "runout_label", "lead_days",
                "suggested_order", "contribution_at_risk_paise"]]
-    return Answer("", 0, concl, figs, scope=f"Inventory snapshot {SNAPSHOT_DATE:%d %b %Y}, pooled all channels (date and channel filters do not apply)",
+    return Answer("", 0, concl, figs, scope=f"Inventory snapshot {db.info(conn).snapshot:%d %b %Y}, pooled all channels (date and channel filters do not apply)",
                   overrides=[f"Horizon → {horizon} days"] if e.horizon else [],
                   next_step="Raise purchase orders for critical SKUs and expedite where receipts arrive after the runout.",
                   caveat="Forecasts are simulations on synthetic data; contribution at risk is an estimate.",
@@ -518,12 +590,12 @@ def _period_compare(conn, s, e) -> Answer:
             ov = [f"Period → {cur_s.start:%B %Y}"]
         else:
             cur_s, ov = s, []
-        pri_s, _ = db.prior_scope(cur_s)
+        pri_s, _ = db.prior_scope(cur_s, db.info(conn).history_start)
         if pri_s is None:
             return Answer("", 0, "No comparison: the prior period precedes available history.", supported=False)
     for sc in (cur_s, pri_s):
-        if sc.validate():
-            return Answer("", 0, f"Invalid period: {sc.validate()}", supported=False)
+        if sc.validate(db.info(conn).bounds):
+            return Answer("", 0, f"Invalid period: {sc.validate(db.info(conn).bounds)}", supported=False)
     from .metrics import totals
     c, p = totals(db.load_rows(conn, cur_s)), totals(db.load_rows(conn, pri_s))
     rows = []
@@ -548,7 +620,7 @@ def _period_compare(conn, s, e) -> Answer:
 
 
 def _brand_decline(conn, s, e) -> Answer:
-    pri, label = db.prior_scope(s)
+    pri, label = db.prior_scope(s, db.info(conn).history_start)
     if pri is None:
         return Answer("", 0, "No comparison: the prior period precedes available history.", supported=False)
     cur = A.brand_table(conn, s).set_index("brand")

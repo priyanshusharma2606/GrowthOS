@@ -23,7 +23,7 @@ def render() -> None:
 
     st.markdown("**Try a question**")
     cols = st.columns(2)
-    for i, q in enumerate(AS.EXAMPLES):
+    for i, q in enumerate(AS.examples(C.conn())):
         cols[i % 2].button(q, key=f"ex_{i}", on_click=_submit, args=(q,), width="stretch")
 
     q = st.chat_input("Ask about profit, channels, discounts, stock or marketing tests")

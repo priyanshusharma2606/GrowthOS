@@ -9,12 +9,12 @@ CREATE TABLE IF NOT EXISTS meta (
 CREATE TABLE IF NOT EXISTS products (
     sku             TEXT PRIMARY KEY,
     brand           TEXT NOT NULL,
-    category        TEXT NOT NULL CHECK (category IN ('Face Wash','Shampoo','Sunscreen','Moisturiser')),
+    category        TEXT NOT NULL CHECK (length(category) > 0),
     product_name    TEXT NOT NULL UNIQUE,
     pack_size       TEXT NOT NULL,
     mrp_paise       INTEGER NOT NULL CHECK (mrp_paise > 0),
     unit_cost_paise INTEGER NOT NULL CHECK (unit_cost_paise >= 0),
-    lead_days       INTEGER NOT NULL CHECK (lead_days BETWEEN 3 AND 14),
+    lead_days       INTEGER NOT NULL CHECK (lead_days BETWEEN 1 AND 180),
     case_pack       INTEGER NOT NULL CHECK (case_pack > 0),
     launch_date     TEXT NOT NULL
 );

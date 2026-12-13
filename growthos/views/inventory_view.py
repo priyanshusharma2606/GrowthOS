@@ -5,8 +5,8 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from growthos.config import AMBER, GREY, RED, SNAPSHOT_DATE, TEAL
-from growthos.formatting import csv_bytes, inr, num, pct
+from growthos.config import AMBER, GREY, RED, TEAL
+from growthos.formatting import inr, num, pct
 from growthos.inventory import TRAILING
 from growthos.views import common as C
 
@@ -16,9 +16,9 @@ STATUS_ICON = {"Out now": "⛔ Out now", "Critical": "🔴 Critical", "Watch": "
 
 def render() -> None:
     scope = C.current_scope()
-    C.scope_bar(scope, f"<b>Inventory always uses the {SNAPSHOT_DATE:%d %b %Y} closing snapshot and pooled all-channel demand.</b> "
+    C.scope_bar(scope, f"<b>Inventory always uses the {C.dataset().snapshot:%d %b %Y} closing snapshot and pooled all-channel demand.</b> "
                        "The date and channel filters do not apply here; brand, category and SKU filters do. "
-                       "Forecasts are simulations on synthetic data.")
+                       + ("Forecasts are statistical estimates from your sales history." if C.is_uploaded() else "Forecasts are simulations on synthetic data."))
     inv, details = C.inventory(C.dv(), scope)
     if inv.empty:
         C.empty_state("No products match the brand/category/SKU filters.")
@@ -29,7 +29,7 @@ def render() -> None:
         k[i].metric(STATUS_ICON[s], int(counts.get(s, 0)))
     k[5].metric("📦 Overstock", int(inv["overstock"].sum()), help="More than 60 days of cover, or stock with no recent demand")
     st.caption("Critical = runout within lead time · Watch = within lead time + 7-day review · Overstock is a separate flag. "
-               f"Forecast origin: {SNAPSHOT_DATE:%d %b %Y} + 1 day, using only data available by the snapshot.")
+               f"Forecast origin: {C.dataset().snapshot:%d %b %Y} + 1 day, using only data available by the snapshot.")
 
     show = inv.copy()
     show["status"] = show["status"].map(STATUS_ICON)
@@ -49,8 +49,8 @@ def render() -> None:
         "contribution_at_risk": st.column_config.NumberColumn("Contribution at risk (est.)", format="₹%.0f",
                                                               help="Projected unfilled units (30 d) × trailing pre-ad contribution per shipped unit"),
         "flags": "Flags", "method": "Forecast method"})
-    st.download_button("Download inventory plan (CSV)", csv_bytes(inv),
-                       f"growthos_inventory_{SNAPSHOT_DATE}.csv", "text/csv")
+    st.download_button("Download inventory plan (CSV)", C.csv(inv),
+                       f"growthos_inventory_{C.dataset().snapshot}.csv", "text/csv")
     st.caption("Safety stock = ceil(1.65 × std of recent daily demand × √lead days), a heuristic. Suggested order = forecast over "
                "lead time + 7-day review + safety stock − available − inbound due in that window, rounded up to the case pack.")
 
@@ -73,14 +73,14 @@ def render() -> None:
     if r["low_confidence"]:
         st.info(f"Low confidence: only {r['history_days']} available days of history. Forecast uses the available-history mean.")
 
-    hist = series[series["day"] > pd.Timestamp(SNAPSHOT_DATE) - pd.Timedelta(days=90)]
-    fut = pd.date_range(pd.Timestamp(SNAPSHOT_DATE) + pd.Timedelta(days=1), periods=len(f["forecast"]))
+    hist = series[series["day"] > pd.Timestamp(C.dataset().snapshot) - pd.Timedelta(days=90)]
+    fut = pd.date_range(pd.Timestamp(C.dataset().snapshot) + pd.Timedelta(days=1), periods=len(f["forecast"]))
     fig = go.Figure()
     fig.add_bar(x=hist["day"], y=hist["shipped"], name="Actual shipped (all channels)",
                 marker_color=[TEAL if a else "#E8B4AE" for a in hist["available"]],
                 hovertemplate="%{x|%d %b}<br>%{y:.0f} units<extra></extra>")
     fig.add_scatter(x=fut, y=f["forecast"], name=f"Forecast · {f['method']}", line=dict(color=AMBER, width=2, dash="dash"))
-    fig.add_vline(x=pd.Timestamp(SNAPSHOT_DATE), line_dash="dot", line_color=GREY)
+    fig.add_vline(x=pd.Timestamp(C.dataset().snapshot), line_dash="dot", line_color=GREY)
     fig.update_yaxes(title_text="Units per day", rangemode="tozero")
     st.plotly_chart(C.style_fig(fig, f"{sku}: daily shipped units, last 90 days and 30-day forecast (pink = stock-out, censored)", 320),
                     width="stretch")

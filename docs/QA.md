@@ -5,7 +5,7 @@ Everything below was actually run. Anything not verified is listed under "Not ve
 
 ## Automated tests
 
-`python -m pytest -q` → **116 passed** (about 32–37 s; 115 before the release-review disclaimer test was added).
+`python -m pytest -q` → **139 passed** (about 45 s; 116 before the bring-your-own-data feature, 13 Dec 2026).
 
 | File | Covers |
 |---|---|
@@ -16,7 +16,8 @@ Everything below was actually run. Anything not verified is listed under "Not ve
 | test_marketing.py | CPIU, scenarios, exclusion reasons, half-up regression, `experiment_capacity` timing, no pilot on short stock |
 | test_assistant.py | 20 held-out paraphrases (all route correctly), out-of-scope and injection strings rejected, allowlisted entities, answers equal dashboard functions |
 | test_exports.py | disclaimer on every sheet and CSV, workbook sheets, formulas and cached values (openpyxl), PDF page count and text, CLI idempotence and invalid month exit code 2 |
-| test_app.py | Streamlit AppTest for all six pages with no exceptions; filters, reset, invalid date range, empty state, what-if, budget change, assistant click, report generation |
+| test_importer.py | templates, row-numbered validation errors (missing column, unknown SKU, returns > shipped, bad number/date, out-of-range %, duplicate SKU), duplicate rows summed, mixed discounts rejected, half-up money, size limit, exact demo round trip, a non-beauty company (snacks/drinks, 15 % tier, own channels) through every analysis, assistant vocabulary, reports and exports labelled with the company |
+| test_app.py | Welcome gate (company name → demo), every page on uploaded data with the company badge and data-driven presets, 15 % tier radio, switch back to demo; Streamlit AppTest for all pages with no exceptions; filters, reset, invalid date range, empty state, what-if, budget change, assistant click, report generation |
 
 ## Browser checks (Chrome, 1280–1366 px wide, against `streamlit run app.py`)
 
@@ -56,3 +57,12 @@ Everything below was actually run. Anything not verified is listed under "Not ve
 - macOS/Linux: `run.sh` was written but not executed (Windows-only machine).
 - LibreOffice recalculation (not installed). Excel recalculation was verified instead.
 - Python versions other than 3.14.2.
+
+## Bring-your-own-data browser check (13 Dec 2026)
+
+Local app on port 8503, Chrome. Welcome screen asked for the company name → "Analyse my company's data" opened *Use your
+data*. Uploaded five CSVs for an invented snacks company (4 SKUs, 2 brands, 2 channels, 150 days). Loaded summary:
+11,140 units, net revenue ₹6,14,102. Overview showed the badge "Crunchy Foods Pvt Ltd · Uploaded data · Private to this
+session", preset "April 2026 (last complete month)" and KPIs; Discounts offered only the 15 % tier; Inventory used the
+30 May 2026 snapshot; Product & Channel Profit rendered; Monthly Reports generated an 8 KB PDF and 47 KB workbook kept in
+session memory. Reloading the URL started a new session with no uploaded data, as intended.
