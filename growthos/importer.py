@@ -583,13 +583,13 @@ def build_tables(files: dict[str, bytes], company: str) -> tuple[Optional[dict],
     return tables, rep
 
 
-def open_dataset(tables: dict, company: str) -> sqlite3.Connection:
+def open_dataset(tables: dict, company: str, source: str = "upload", extra_meta: Optional[dict] = None) -> sqlite3.Connection:
     """Write the tables through the normal (validated, foreign-key-checked) writer, then move them into memory."""
     from .seed import write_database
     start = tables["daily_sales"]["day"].min()
     end = tables["daily_sales"]["day"].max()
-    meta = {"source": "upload", "company": company.strip(), "seed": "n/a", "generator_version": "upload",
-            "history_start": start, "snapshot_date": end}
+    meta = {"source": source, "company": company.strip(), "seed": "n/a", "generator_version": source,
+            "history_start": start, "snapshot_date": end, **(extra_meta or {})}
     fd, tmp_name = tempfile.mkstemp(prefix="growthos_upload_", suffix=".db")
     os.close(fd)
     tmp = Path(tmp_name)

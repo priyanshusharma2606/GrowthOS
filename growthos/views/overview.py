@@ -29,6 +29,9 @@ def render() -> None:
         C.empty_state()
         return  # never show the previous selection's cards
     cur, comp = s["current"], s["comparison"]
+    if C.dataset().modelled:
+        C.note("<b>Modelled estimate, not actual company data.</b> Net revenue here is at consumer prices after discounts and "
+               "returns, before channel fees and trade margins. Reported revenue (see Company model) is net revenue minus those fees.")
     inv, _ = C.inventory(C.dv(), scope)
     urgent = inv[inv["status"].isin(["Out now", "Critical"])]
 

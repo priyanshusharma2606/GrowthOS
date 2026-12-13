@@ -234,7 +234,9 @@ def sidebar_filters() -> None:
     di = dataset()
     lo, hi = di.bounds
     with st.sidebar:
-        if di.uploaded:
+        if di.modelled:
+            st.markdown(f"**{di.company}** · modelled estimate")
+        elif di.uploaded:
             st.markdown(f"**{di.company}** · your uploaded data")
         st.markdown("**Filters**")
         st.selectbox("Period", list(presets()), key="f_preset", on_change=_on_preset)
@@ -260,7 +262,9 @@ def sidebar_filters() -> None:
         ss["f_channels"] = [c for c in ss["f_channels"] if c in chans]
         st.multiselect("Channel", chans, key="f_channels", placeholder="All channels")
         st.button("Reset filters", on_click=reset_filters, width="stretch", type="secondary")
-        if di.uploaded:
+        if di.modelled:
+            st.caption(f"Model year: FY2025-26 ({lo:%d %b %Y} – {hi:%d %b %Y}). Snapshot = {hi:%d %b %Y}.")
+        elif di.uploaded:
             st.caption(f"Snapshot = last date in your sales file: {hi:%d %b %Y}. History from {lo:%d %b %Y}.")
         else:
             st.caption(f"Demo snapshot: {hi:%d %b %Y} (fixed). History from {lo:%d %b %Y}.")

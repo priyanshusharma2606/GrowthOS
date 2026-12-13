@@ -1,4 +1,4 @@
-"""Welcome screen (company name) and the 'Use your data' page: templates, upload, validation, switch dataset."""
+"""The optional 'Upload actual data' page: templates, upload, validation, switch dataset."""
 from __future__ import annotations
 
 import html
@@ -60,43 +60,14 @@ def _collect(uploads) -> tuple[dict[str, bytes], list[str]]:
     return files, notes
 
 
-# ------------------------------------------------------------------ welcome ---
-
-def welcome() -> None:
-    """First screen of every new visit: ask for the company name, then demo or own data."""
-    st.markdown(C.CSS, unsafe_allow_html=True)
-    st.markdown("## Welcome to GrowthOS")
-    st.markdown("Profit, discount and stock decisions for a consumer brand: which products and channels really make money, "
-                "whether discounts pay for themselves, what will run out, and where to test the next marketing rupee.")
-    with st.form("welcome_form", border=True):
-        name = st.text_input("Your company name", key="welcome_company", max_chars=80, placeholder="e.g. Acme Naturals Pvt Ltd")
-        st.caption("GrowthOS cannot look up any company's sales: that data is private. To analyse your company, upload your own "
-                   "sales, product and stock files on the next screen. Or explore first with the built-in demo company.")
-        c1, c2 = st.columns(2)
-        own = c1.form_submit_button("Analyse my company's data", type="primary", width="stretch")
-        demo = c2.form_submit_button("Explore the demo company", width="stretch")
-    if own:
-        if not (name or "").strip():
-            st.error("Enter your company name first.")
-            return
-        st.session_state["company"] = name.strip()
-        st.session_state["onboarded"] = True
-        st.session_state["goto_data"] = True
-        st.rerun()
-    if demo:
-        st.session_state["company"] = (name or "").strip()
-        st.session_state["onboarded"] = True
-        st.rerun()
-    st.caption("Demo: Saffron Lane Consumer Co. (fictional), 3 brands, 24 products, 5 channels, Jan 2025 – Dec 2026. "
-               "Synthetic data · Independent portfolio demo.")
-
-
 # --------------------------------------------------------------- data page ---
 
 def render() -> None:
     di = C.dataset()
     company = st.session_state.get("company", "") or ""
-    st.markdown("### Use your company's data")
+    st.markdown("### Upload actual data (optional)")
+    st.caption("Not needed: GrowthOS models any company from public figures and assumptions (see Company model). "
+               "If you have the company's real sales, product and stock files, upload them here to replace the estimate.")
     if di.uploaded:
         st.success(f"Now showing **{html.escape(di.company)}**'s uploaded data: {di.history_start:%d %b %Y} to {di.snapshot:%d %b %Y}. "
                    "Every page, report and the assistant use it.")

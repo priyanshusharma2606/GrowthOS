@@ -48,7 +48,8 @@ def build_workbook(conn: sqlite3.Connection, year: int, month: int, path: Path) 
     tmp = path.with_suffix(".tmp.xlsx")
     wb = xlsxwriter.Workbook(str(tmp), {"strings_to_numbers": False})
     wb.set_properties({"title": f"{APP_NAME} {scope.start:%B %Y}", "subject": DISCLAIMER, "author": APP_NAME,
-                       "comments": ("Data uploaded by the user; not audited by GrowthOS." if di.uploaded else
+                       "comments": ("Modelled estimate from public data and assumptions; not actual company data." if di.modelled else
+                                    "Data uploaded by the user; not audited by GrowthOS." if di.uploaded else
                                     "Synthetic data. Independent portfolio demo. No affiliation with any real company.")})
     F = {
         "title": wb.add_format({"bold": True, "font_size": 16, "font_color": "#0F5F5C"}),
@@ -74,9 +75,11 @@ def build_workbook(conn: sqlite3.Connection, year: int, month: int, path: Path) 
     ws.write(0, 0, f"{APP_NAME} · {scope.start:%B %Y}", F["title"])
     ws.write(1, 0, banner, F["note"])
     info = [
-        ("Company", di.company + (" — data uploaded by the user." if di.uploaded else " — invented group with three invented brands.")),
+        ("Company", di.company + (" — modelled estimate, not company data." if di.modelled else
+                                  " — data uploaded by the user." if di.uploaded else " — invented group with three invented brands.")),
         ("Period", f"{scope.start:%d %b %Y} – {scope.end:%d %b %Y} ({scope.days} days), all brands, categories, SKUs and channels."),
-        ("Data status", (f"Uploaded by the user, not audited (content hash {meta.get('content_hash')}). Snapshot {di.snapshot:%d %b %Y}."
+        ("Data status", ("Modelled estimate: company totals from public FY2025-26 figures where available, everything below company level assumed. Not actual company data. " f"Snapshot {di.snapshot:%d %b %Y}." if di.modelled else
+                         f"Uploaded by the user, not audited (content hash {meta.get('content_hash')}). Snapshot {di.snapshot:%d %b %Y}."
                          if di.uploaded else
                          f"Simulated (seed {meta.get('seed')}, generator {meta.get('generator_version')}, content hash {meta.get('content_hash')}). "
                          f"Demo snapshot {di.snapshot:%d %b %Y}.")),

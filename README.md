@@ -3,8 +3,10 @@
 **Synthetic data · Independent portfolio demo.**
 GrowthOS is a browser-based decision tool for the Founder's Office of *Saffron Lane Consumer Co.*, a **fictional** Indian
 personal-care group with three invented brands (Aurelia Naturals, Kesari Labs, Neelam Botanica). The case is *inspired by*
-digital-first personal-care businesses such as Mamaearth/Honasa, but **every figure is simulated**. Nothing here describes
-any real company's fees, margins or performance. There are no logos, no scraped data and no claim of affiliation.
+digital-first personal-care businesses such as Mamaearth/Honasa, and **every demo figure is simulated**.
+Separately, the *Company model* feature (below) models named companies: only their company-level totals are public
+figures (with sources); everything below that is an assumption and is labelled as a modelled estimate. There are no
+logos, no scraped data and no claim of affiliation with any company.
 
 ![Overview](docs/screenshots/overview.jpg)
 
@@ -23,13 +25,37 @@ python -m streamlit run app.py
 Open **http://localhost:8501**. The first launch generates `data/growthos.db` (seed 42, a few seconds) and renders the
 latest complete month's PDF and Excel files into `output/`. You don't need to edit CSVs, create a database or supply API keys.
 
-Tests: `pip install -r requirements-dev.txt && python -m pytest -q` (139 tests, about 45 s).
+Tests: `pip install -r requirements-dev.txt && python -m pytest -q` (164 tests, about 55 s).
 
-## Use it for your own company
+## Analyse any company by name (modelled estimates)
 
-New visitors are asked for their **company name**, then choose the demo company or **Analyse my company's data**.
-GrowthOS cannot fetch any company's sales: product-level sales, costs, fees and stock are private, so the company
-supplies them. On the **Use your data** page:
+The first screen asks only for a **company name**. Nobody has to upload anything.
+
+- **Listed companies with built-in public data:** Honasa Consumer (Mamaearth), Emami, Dabur India, Marico, Bajaj
+  Consumer Care and Jyothy Labs. Their FY2025-26 company totals come from published results: revenue from operations,
+  gross margin, advertising & promotion, growth and EBITDA margin. Each figure is tagged *Reported*, *Calculated from
+  reported* or *Reported, sources differ* (with the range and the value used), and has a source link on the
+  **Company model** page. Brand names and categories are public.
+- **Everything below company level is an assumption:** product list and price points, unit volumes, channel mix and
+  fees, discount response, promotions, seasonality, returns and stock. The generator (`growthos/modelled.py`) calibrates
+  these assumptions so the model's totals reproduce the public figures exactly: revenue to within 0.1%, gross margin and
+  A&P share to 0.05 pp (tested for all six). Revenue in the model = consumer price after discounts and returns − channel
+  fees and trade margins, comparable with reported revenue from operations.
+- **Any other company** is modelled entirely on editable assumptions: a sector detected from the name (personal care,
+  food & beverages, home care, fashion), typical margins and an assumed revenue. The assumptions can be changed on the
+  Company model page.
+- The Company model page compares model and targets and shows **implied overheads** (contribution after ads − reported
+  EBITDA margin), that is, what salaries and other overheads must absorb if the assumptions hold.
+- Every page, export and assistant answer is labelled "*Company* · Modelled estimate from public data + assumptions
+  (or assumptions only) · Not actual company data". Product-level results show what the public totals could imply,
+  never claims about a company's real products.
+
+Public figures were collected on 13 Dec 2026 from results coverage of April–May 2026. Where sources disagreed, the
+note says so. Check the company's filing before relying on a figure.
+
+## Upload actual data (optional)
+
+If you do have a company's real files, the optional **Upload actual data** page replaces the estimate:
 
 1. Download the blank templates (or the demo data in the same format, as a worked example).
 2. Fill five CSV files: `products.csv` (SKU, name, brand, any category, MRP, unit cost, lead time, case pack),
@@ -61,7 +87,7 @@ confidential data run GrowthOS locally. Limit: 600,000 day × SKU × channel row
 | What might run out before replenishment, and what should we order? | Inventory |
 | Where should the next marketing test go, what might it earn and what would make us stop? | Overview card → Product & Channel Profit → Marketing test |
 
-The destinations are **Overview, Product & Channel Profit, Discounts, Inventory, Ask GrowthOS, Monthly Reports and Use your data**.
+The destinations are **Overview, Company model, Product & Channel Profit, Discounts, Inventory, Ask GrowthOS, Monthly Reports and Upload actual data (optional)**.
 Global filters (period, brand, category, SKU, channel) persist across pages. A changed parent filter drops any invalid
 child selection. Exceptions are stated on the page itself: Inventory always uses the 12 Dec 2026 snapshot with pooled
 all-channel demand, and Reports always cover one calendar month of all company data.
@@ -166,6 +192,8 @@ Windows equivalent: `schtasks /Create /SC MONTHLY /D 1 /ST 05:00 /TN GrowthOSRep
 
 ## Known limitations
 
+- Modelled companies are estimates. Only the company totals are public; product, channel, daily and stock figures
+  are assumptions, and the reconciliation stops at contribution (overheads are implied, not modelled).
 - The demo data are simulated and its fees are invented. Uploaded data is used as given (not audited), and a missing
   sales row is read as zero sales while in stock. Discount results are associations, not causal effects, and the marketing
   proxy (cost per incremental unit) is biased by organic sales.

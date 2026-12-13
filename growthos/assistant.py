@@ -406,7 +406,11 @@ def ask(conn: sqlite3.Connection, question: str, scope: Scope) -> Answer:
     ans.intent, ans.confidence = intent, conf
     ans.overrides = ov + ans.overrides
     ans.scope = ans.scope or s.describe()
-    if di.uploaded:  # wording for a company's own data
+    if di.modelled:
+        ans.caveat = (ans.caveat.replace(" Simulated fees, not real marketplace terms.", " Channel fees are assumptions.")
+                      .replace(" Simulated data.", "") + " Modelled estimate from public totals and assumptions, not actual company data.").strip()
+        ans.conclusion = ans.conclusion.replace("simulated ", "modelled ")
+    elif di.uploaded:  # wording for a company's own data
         ans.caveat = (ans.caveat.replace(" Simulated fees, not real marketplace terms.", " Fees are the rates in your channels file.")
                       .replace(" Simulated data.", "").replace("simulated ", ""))
         ans.conclusion = ans.conclusion.replace("simulated ", "")

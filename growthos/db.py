@@ -92,10 +92,19 @@ class DatasetInfo:
     history_start: date
     snapshot: date
     company: str
-    uploaded: bool
+    uploaded: bool          # True for any session-specific dataset (uploaded or modelled), False for the shared demo
+    source: str = "demo"    # demo | upload | model
+    basis: str = ""         # for models: "public" (listed figures + assumptions) or "assumptions"
+
+    @property
+    def modelled(self) -> bool:
+        return self.source == "model"
 
     @property
     def disclaimer(self) -> str:
+        if self.source == "model":
+            how = "assumptions only" if self.basis == "assumptions" else "public data + assumptions"
+            return f"{self.company} · Modelled estimate from {how} · Not actual company data"
         if self.uploaded:
             return f"{self.company} · Uploaded data · Private to this session"
         return DISCLAIMER
@@ -107,12 +116,15 @@ class DatasetInfo:
 
 def info(conn: sqlite3.Connection) -> DatasetInfo:
     m = meta(conn)
-    uploaded = m.get("source") == "upload"
+    source = m.get("source", "demo")
+    uploaded = source in ("upload", "model")
     return DatasetInfo(
         history_start=date.fromisoformat(m.get("history_start", HISTORY_START.isoformat())),
         snapshot=date.fromisoformat(m.get("snapshot_date", SNAPSHOT_DATE.isoformat())),
         company=m.get("company", GROUP_NAME) if uploaded else GROUP_NAME,
         uploaded=uploaded,
+        source=source,
+        basis=m.get("model_basis", ""),
     )
 
 

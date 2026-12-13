@@ -158,9 +158,55 @@ def test_uploaded_discount_tiers_and_back_to_demo(snack_folder):
 def test_welcome_gate_asks_for_company(db_path, monkeypatch):
     at = AppTest.from_file("../app.py", default_timeout=180).run()
     assert not at.exception, [e.value for e in at.exception]
-    assert [t.label for t in at.text_input] == ["Your company name"] and not at.metric
+    assert [t.label for t in at.text_input] == ["Company name"] and not at.metric and not at.get("file_uploader")
     at.text_input(key="welcome_company").set_value("Acme Naturals")
-    [b for b in at.button if b.label == "Explore the demo company"][0].click().run()
+    [b for b in at.button if b.label == "Explore the fictional demo company"][0].click().run()
     assert not at.exception, [e.value for e in at.exception]
     assert at.session_state["onboarded"] and at.session_state["company"] == "Acme Naturals"
     assert [m.label for m in at.metric][:2] == ["Net revenue", "Contribution profit"]
+
+
+def test_welcome_listed_company_builds_model_without_upload(db_path):
+    at = AppTest.from_file("../app.py", default_timeout=180).run()
+    at.text_input(key="welcome_company").set_value("dabur india")
+    [b for b in at.button if b.label == "Analyse this company"][0].click().run()
+    assert not at.exception, [e.value for e in at.exception]
+    md = "".join(m.value for m in at.markdown)
+    assert "Dabur India Ltd" in md and "Modelled estimate from public data" in md and "Public data found" in "".join(s.value for s in at.success)
+    assert "13,192.6" in md  # reported revenue shown with its source
+
+
+def _model_app(page: str, name: str) -> None:
+    import importlib
+    import streamlit as st
+    from growthos.views import common as C
+    from growthos.views import model_view as MV
+    if not st.session_state.get("_test_loaded"):
+        st.session_state["_test_loaded"] = True
+        MV.load_company(MV.profile_for(name, "Food & beverages"))
+    mod = importlib.import_module(f"growthos.views.{page}")
+    C.sidebar_filters()
+    C.header()
+    mod.render()
+
+
+@pytest.mark.parametrize("page", PAGES + ["model_view"])
+def test_every_page_renders_on_a_modelled_company(page):
+    at = AppTest.from_function(_model_app, args=(page, "Honasa Consumer"), default_timeout=180).run()
+    assert not at.exception, [e.value for e in at.exception]
+    md = "".join(m.value for m in at.markdown)
+    assert "Honasa Consumer Ltd (Mamaearth) · Modelled estimate" in md and "Synthetic data · Independent" not in md
+    assert at.session_state["f_preset"] == "March 2026 (last complete month)"
+
+
+def test_unlisted_company_is_all_assumptions_and_rebuilds():
+    at = AppTest.from_function(_model_app, args=("model_view", "Crunchy Bites"), default_timeout=180).run()
+    assert not at.exception, [e.value for e in at.exception]
+    assert any("No public data used" in w.value for w in at.warning)
+    at.number_input(key="me_rev").set_value(80.0)
+    [b for b in at.button if b.label == "Rebuild the model with these assumptions"][0].click().run()
+    assert not at.exception, [e.value for e in at.exception]
+    from growthos import db, modelled as M
+    from growthos.views import common as C  # noqa: F401
+    conn = at.session_state["user_conn"]
+    assert M.profile_of(conn).revenue_cr == 80.0

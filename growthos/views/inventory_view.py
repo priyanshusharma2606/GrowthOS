@@ -18,7 +18,9 @@ def render() -> None:
     scope = C.current_scope()
     C.scope_bar(scope, f"<b>Inventory always uses the {C.dataset().snapshot:%d %b %Y} closing snapshot and pooled all-channel demand.</b> "
                        "The date and channel filters do not apply here; brand, category and SKU filters do. "
-                       + ("Forecasts are statistical estimates from your sales history." if C.is_uploaded() else "Forecasts are simulations on synthetic data."))
+                       + ("Stock levels and forecasts are modelled assumptions, not the company's actual stock." if C.dataset().modelled
+                          else "Forecasts are statistical estimates from your sales history." if C.is_uploaded()
+                          else "Forecasts are simulations on synthetic data."))
     inv, details = C.inventory(C.dv(), scope)
     if inv.empty:
         C.empty_state("No products match the brand/category/SKU filters.")

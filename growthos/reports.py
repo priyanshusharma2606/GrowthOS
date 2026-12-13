@@ -161,7 +161,8 @@ def render_pdf(pack: dict, path: Path) -> Path:
                             title=f"{APP_NAME} monthly report {scope.start:%B %Y}", author=APP_NAME, subject=disclaimer)
     E = []
     E.append(P(f"{APP_NAME} · Monthly report · {scope.start:%B %Y}", st["h1"]))
-    status = (f"Data status: uploaded by the user and not audited by GrowthOS, content hash {pack['meta'].get('content_hash')}."
+    status = ("Data status: Modelled estimate: company totals from public FY2025-26 figures where available, everything below company level assumed. Not actual company data." if di.modelled else
+              f"Data status: uploaded by the user and not audited by GrowthOS, content hash {pack['meta'].get('content_hash')}."
               if di.uploaded else
               f"Data status: simulated, seed {pack['meta'].get('seed')}, content hash {pack['meta'].get('content_hash')}.")
     E.append(P(f"{APP_SUBTITLE}. {di.company}. <b>{disclaimer}.</b> Period {period} ({scope.days} days), all brands, "
