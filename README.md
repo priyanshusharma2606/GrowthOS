@@ -126,7 +126,7 @@ check, **not** an always-running scheduler. An example monthly schedule that is 
 ```
 Windows equivalent: `schtasks /Create /SC MONTHLY /D 1 /ST 05:00 /TN GrowthOSReports /TR "C:\path\GrowthOS\.venv\Scripts\python.exe -m growthos.reports --latest"`.
 
-Samples: [samples/GrowthOS_Nov_2026.pdf](samples/GrowthOS_Nov_2026.pdf) · [samples/GrowthOS_Nov_2026.xlsx](samples/GrowthOS_Nov_2026.xlsx) ·
+**All final results in one place: [results/](results/)** · Samples: [samples/GrowthOS_Nov_2026.pdf](samples/GrowthOS_Nov_2026.pdf) · [samples/GrowthOS_Nov_2026.xlsx](samples/GrowthOS_Nov_2026.xlsx) ·
 [CSV extract](samples/GrowthOS_Nov_2026_AUR-FW-01_extract.csv) · [SKU summary CSV](samples/GrowthOS_Nov_2026_sku_summary.csv)
 
 ## Safe reset and troubleshooting

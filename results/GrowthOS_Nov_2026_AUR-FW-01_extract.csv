@@ -1,0 +1,151 @@
+disclaimer,day,sku,product_name,channel,discount_bps,available_flag,shipped_units,returned_units,net_units,gross_paise,discount_paise,refund_paise,net_revenue_paise,cogs_paise,fee_paise,fulfillment_paise,return_cost_paise,ad_paise,pre_ad_paise,contribution_paise
+Synthetic data · Independent portfolio demo,2026-11-01,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Amazon,0,1,38,3,35,1136200,0,89700,1046500,273000,188370,197600,12000,80500,375530,295030
+Synthetic data · Independent portfolio demo,2026-11-01,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Nykaa,0,1,26,0,26,777400,0,0,777400,202800,171028,98800,0,48200,304772,256572
+Synthetic data · Independent portfolio demo,2026-11-01,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Blinkit,0,1,11,0,11,328900,0,0,328900,85800,85514,52800,0,25100,104786,79686
+Synthetic data · Independent portfolio demo,2026-11-01,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,D2C Website,0,1,14,0,14,418600,0,0,418600,109200,10465,100800,0,54400,198135,143735
+Synthetic data · Independent portfolio demo,2026-11-01,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Offline Retail,0,1,11,0,11,328900,0,0,328900,85800,92092,15400,0,0,135608,135608
+Synthetic data · Independent portfolio demo,2026-11-02,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Amazon,0,1,38,1,37,1136200,0,29900,1106300,288600,199134,197600,4000,84300,416966,332666
+Synthetic data · Independent portfolio demo,2026-11-02,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Nykaa,0,1,20,1,19,598000,0,29900,568100,148200,124982,76000,3500,45300,215418,170118
+Synthetic data · Independent portfolio demo,2026-11-02,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Blinkit,0,1,11,0,11,328900,0,0,328900,85800,85514,52800,0,19700,104786,85086
+Synthetic data · Independent portfolio demo,2026-11-02,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,D2C Website,0,1,8,0,8,239200,0,0,239200,62400,5980,57600,0,40600,113220,72620
+Synthetic data · Independent portfolio demo,2026-11-02,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Offline Retail,0,1,19,0,19,568100,0,0,568100,148200,159068,26600,0,0,234232,234232
+Synthetic data · Independent portfolio demo,2026-11-03,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Amazon,0,1,42,2,40,1255800,0,59800,1196000,312000,215280,218400,8000,87900,442320,354420
+Synthetic data · Independent portfolio demo,2026-11-03,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Nykaa,0,1,24,0,24,717600,0,0,717600,187200,157872,91200,0,33800,281328,247528
+Synthetic data · Independent portfolio demo,2026-11-03,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Blinkit,0,1,12,0,12,358800,0,0,358800,93600,93288,57600,0,31000,114312,83312
+Synthetic data · Independent portfolio demo,2026-11-03,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,D2C Website,0,1,9,0,9,269100,0,0,269100,70200,6728,64800,0,52300,127372,75072
+Synthetic data · Independent portfolio demo,2026-11-03,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Offline Retail,0,1,15,0,15,448500,0,0,448500,117000,125580,21000,0,0,184920,184920
+Synthetic data · Independent portfolio demo,2026-11-04,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Amazon,0,1,52,5,47,1554800,0,149500,1405300,366600,252954,270400,20000,93500,495346,401846
+Synthetic data · Independent portfolio demo,2026-11-04,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Nykaa,0,1,23,0,23,687700,0,0,687700,179400,151294,87400,0,41600,269606,228006
+Synthetic data · Independent portfolio demo,2026-11-04,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Blinkit,0,1,15,1,14,448500,0,29900,418600,109200,108836,72000,2500,34800,126064,91264
+Synthetic data · Independent portfolio demo,2026-11-04,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,D2C Website,0,1,13,1,12,388700,0,29900,358800,93600,8970,93600,6000,65000,156630,91630
+Synthetic data · Independent portfolio demo,2026-11-04,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Offline Retail,0,1,25,1,24,747500,0,29900,717600,187200,200928,35000,1000,0,293472,293472
+Synthetic data · Independent portfolio demo,2026-11-05,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Amazon,0,1,35,0,35,1046500,0,0,1046500,273000,188370,182000,0,91700,403130,311430
+Synthetic data · Independent portfolio demo,2026-11-05,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Nykaa,0,1,23,3,20,687700,0,89700,598000,156000,131560,87400,10500,41100,212540,171440
+Synthetic data · Independent portfolio demo,2026-11-05,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Blinkit,0,1,13,0,13,388700,0,0,388700,101400,101062,62400,0,26700,123838,97138
+Synthetic data · Independent portfolio demo,2026-11-05,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,D2C Website,0,1,15,1,14,448500,0,29900,418600,109200,10465,108000,6000,39800,184935,145135
+Synthetic data · Independent portfolio demo,2026-11-05,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Offline Retail,0,1,27,2,25,807300,0,59800,747500,195000,209300,37800,2000,0,303400,303400
+Synthetic data · Independent portfolio demo,2026-11-06,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Amazon,0,1,25,3,22,747500,0,89700,657800,171600,118404,130000,12000,63200,225796,162596
+Synthetic data · Independent portfolio demo,2026-11-06,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Nykaa,0,1,16,0,16,478400,0,0,478400,124800,105248,60800,0,34000,187552,153552
+Synthetic data · Independent portfolio demo,2026-11-06,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Blinkit,0,1,13,0,13,388700,0,0,388700,101400,101062,62400,0,22300,123838,101538
+Synthetic data · Independent portfolio demo,2026-11-06,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,D2C Website,0,1,13,0,13,388700,0,0,388700,101400,9718,93600,0,39400,183982,144582
+Synthetic data · Independent portfolio demo,2026-11-06,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Offline Retail,0,1,15,0,15,448500,0,0,448500,117000,125580,21000,0,0,184920,184920
+Synthetic data · Independent portfolio demo,2026-11-07,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Amazon,0,1,30,1,29,897000,0,29900,867100,226200,156078,156000,4000,86200,324822,238622
+Synthetic data · Independent portfolio demo,2026-11-07,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Nykaa,0,1,22,1,21,657800,0,29900,627900,163800,138138,83600,3500,36700,238862,202162
+Synthetic data · Independent portfolio demo,2026-11-07,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Blinkit,0,1,13,1,12,388700,0,29900,358800,93600,93288,62400,2500,31900,107012,75112
+Synthetic data · Independent portfolio demo,2026-11-07,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,D2C Website,0,1,18,0,18,538200,0,0,538200,140400,13455,129600,0,37600,254745,217145
+Synthetic data · Independent portfolio demo,2026-11-07,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Offline Retail,0,1,18,0,18,538200,0,0,538200,140400,150696,25200,0,0,221904,221904
+Synthetic data · Independent portfolio demo,2026-11-08,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Amazon,0,1,42,2,40,1255800,0,59800,1196000,312000,215280,218400,8000,113100,442320,329220
+Synthetic data · Independent portfolio demo,2026-11-08,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Nykaa,0,1,23,1,22,687700,0,29900,657800,171600,144716,87400,3500,46400,250584,204184
+Synthetic data · Independent portfolio demo,2026-11-08,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Blinkit,0,1,20,0,20,598000,0,0,598000,156000,155480,96000,0,36900,190520,153620
+Synthetic data · Independent portfolio demo,2026-11-08,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,D2C Website,0,1,15,2,13,448500,0,59800,388700,101400,9718,108000,12000,53000,157582,104582
+Synthetic data · Independent portfolio demo,2026-11-08,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Offline Retail,0,1,26,0,26,777400,0,0,777400,202800,217672,36400,0,0,320528,320528
+Synthetic data · Independent portfolio demo,2026-11-09,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Amazon,0,1,39,2,37,1166100,0,59800,1106300,288600,199134,202800,8000,92600,407766,315166
+Synthetic data · Independent portfolio demo,2026-11-09,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Nykaa,0,1,24,1,23,717600,0,29900,687700,179400,151294,91200,3500,43000,262306,219306
+Synthetic data · Independent portfolio demo,2026-11-09,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Blinkit,0,1,17,1,16,508300,0,29900,478400,124800,124384,81600,2500,24300,145116,120816
+Synthetic data · Independent portfolio demo,2026-11-09,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,D2C Website,0,1,13,2,11,388700,0,59800,328900,85800,8223,93600,12000,54200,129277,75077
+Synthetic data · Independent portfolio demo,2026-11-09,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Offline Retail,0,1,25,0,25,747500,0,0,747500,195000,209300,35000,0,0,308200,308200
+Synthetic data · Independent portfolio demo,2026-11-10,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Amazon,0,1,32,0,32,956800,0,0,956800,249600,172224,166400,0,88800,368576,279776
+Synthetic data · Independent portfolio demo,2026-11-10,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Nykaa,0,1,20,1,19,598000,0,29900,568100,148200,124982,76000,3500,42000,215418,173418
+Synthetic data · Independent portfolio demo,2026-11-10,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Blinkit,0,1,12,0,12,358800,0,0,358800,93600,93288,57600,0,19300,114312,95012
+Synthetic data · Independent portfolio demo,2026-11-10,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,D2C Website,0,1,13,3,10,388700,0,89700,299000,78000,7475,93600,18000,37400,101925,64525
+Synthetic data · Independent portfolio demo,2026-11-10,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Offline Retail,0,1,15,0,15,448500,0,0,448500,117000,125580,21000,0,0,184920,184920
+Synthetic data · Independent portfolio demo,2026-11-11,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Amazon,0,1,24,3,21,717600,0,89700,627900,163800,113022,124800,12000,66700,214278,147578
+Synthetic data · Independent portfolio demo,2026-11-11,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Nykaa,0,1,16,2,14,478400,0,59800,418600,109200,92092,60800,7000,39500,149508,110008
+Synthetic data · Independent portfolio demo,2026-11-11,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Blinkit,0,1,8,0,8,239200,0,0,239200,62400,62192,38400,0,24600,76208,51608
+Synthetic data · Independent portfolio demo,2026-11-11,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,D2C Website,0,1,12,2,10,358800,0,59800,299000,78000,7475,86400,12000,40700,115125,74425
+Synthetic data · Independent portfolio demo,2026-11-11,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Offline Retail,0,1,18,0,18,538200,0,0,538200,140400,150696,25200,0,0,221904,221904
+Synthetic data · Independent portfolio demo,2026-11-12,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Amazon,0,1,40,2,38,1196000,0,59800,1136200,296400,204516,208000,8000,67200,419284,352084
+Synthetic data · Independent portfolio demo,2026-11-12,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Nykaa,0,1,16,1,15,478400,0,29900,448500,117000,98670,60800,3500,29100,168530,139430
+Synthetic data · Independent portfolio demo,2026-11-12,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Blinkit,0,1,12,0,12,358800,0,0,358800,93600,93288,57600,0,26900,114312,87412
+Synthetic data · Independent portfolio demo,2026-11-12,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,D2C Website,0,1,12,1,11,358800,0,29900,328900,85800,8223,86400,6000,48100,142477,94377
+Synthetic data · Independent portfolio demo,2026-11-12,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Offline Retail,0,1,13,0,13,388700,0,0,388700,101400,108836,18200,0,0,160264,160264
+Synthetic data · Independent portfolio demo,2026-11-13,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Amazon,2000,1,64,7,57,1913600,382720,167440,1363440,444600,245419,332800,28000,192900,312621,119721
+Synthetic data · Independent portfolio demo,2026-11-13,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Nykaa,2000,1,37,1,36,1106300,221260,23920,861120,280800,189446,140600,3500,85500,246774,161274
+Synthetic data · Independent portfolio demo,2026-11-13,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Blinkit,2000,1,36,4,32,1076400,215280,95680,765440,249600,199014,172800,10000,67700,134026,66326
+Synthetic data · Independent portfolio demo,2026-11-13,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,D2C Website,2000,1,15,2,13,448500,89700,47840,310960,101400,7774,108000,12000,101200,81786,-19414
+Synthetic data · Independent portfolio demo,2026-11-13,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Offline Retail,0,1,17,0,17,508300,0,0,508300,132600,142324,23800,0,0,209576,209576
+Synthetic data · Independent portfolio demo,2026-11-14,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Amazon,2000,1,59,2,57,1764100,352820,47840,1363440,444600,245419,306800,8000,235800,358621,122821
+Synthetic data · Independent portfolio demo,2026-11-14,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Nykaa,2000,1,35,2,33,1046500,209300,47840,789360,257400,173659,133000,7000,78500,218301,139801
+Synthetic data · Independent portfolio demo,2026-11-14,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Blinkit,2000,1,18,0,18,538200,107640,0,430560,140400,111946,86400,0,74400,91814,17414
+Synthetic data · Independent portfolio demo,2026-11-14,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,D2C Website,2000,1,17,1,16,508300,101660,23920,382720,124800,9568,122400,6000,115000,119952,4952
+Synthetic data · Independent portfolio demo,2026-11-14,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Offline Retail,0,1,15,0,15,448500,0,0,448500,117000,125580,21000,0,0,184920,184920
+Synthetic data · Independent portfolio demo,2026-11-15,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Amazon,2000,1,68,6,62,2033200,406640,143520,1483040,483600,266947,353600,24000,242700,354893,112193
+Synthetic data · Independent portfolio demo,2026-11-15,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Nykaa,2000,1,29,1,28,867100,173420,23920,669760,218400,147347,110200,3500,108300,190313,82013
+Synthetic data · Independent portfolio demo,2026-11-15,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Blinkit,2000,1,36,0,36,1076400,215280,0,861120,280800,223891,172800,0,69700,183629,113929
+Synthetic data · Independent portfolio demo,2026-11-15,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,D2C Website,2000,1,20,2,18,598000,119600,47840,430560,140400,10764,144000,12000,110800,123396,12596
+Synthetic data · Independent portfolio demo,2026-11-15,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Offline Retail,0,1,22,0,22,657800,0,0,657800,171600,184184,30800,0,0,271216,271216
+Synthetic data · Independent portfolio demo,2026-11-16,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Amazon,0,1,43,5,38,1285700,0,149500,1136200,296400,204516,223600,20000,81900,391684,309784
+Synthetic data · Independent portfolio demo,2026-11-16,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Nykaa,0,1,24,1,23,717600,0,29900,687700,179400,151294,91200,3500,49200,262306,213106
+Synthetic data · Independent portfolio demo,2026-11-16,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Blinkit,0,1,15,1,14,448500,0,29900,418600,109200,108836,72000,2500,23600,126064,102464
+Synthetic data · Independent portfolio demo,2026-11-16,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,D2C Website,2000,1,23,3,20,687700,137540,71760,478400,156000,11960,165600,18000,98400,126840,28440
+Synthetic data · Independent portfolio demo,2026-11-16,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Offline Retail,0,1,21,0,21,627900,0,0,627900,163800,175812,29400,0,0,258888,258888
+Synthetic data · Independent portfolio demo,2026-11-17,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Amazon,0,1,29,2,27,867100,0,59800,807300,210600,145314,150800,8000,59700,292586,232886
+Synthetic data · Independent portfolio demo,2026-11-17,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Nykaa,0,1,16,1,15,478400,0,29900,448500,117000,98670,60800,3500,33900,168530,134630
+Synthetic data · Independent portfolio demo,2026-11-17,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Blinkit,0,1,14,0,14,418600,0,0,418600,109200,108836,67200,0,20400,133364,112964
+Synthetic data · Independent portfolio demo,2026-11-17,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,D2C Website,2000,1,11,1,10,328900,65780,23920,239200,78000,5980,79200,6000,89500,70020,-19480
+Synthetic data · Independent portfolio demo,2026-11-17,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Offline Retail,0,1,10,0,10,299000,0,0,299000,78000,83720,14000,0,0,123280,123280
+Synthetic data · Independent portfolio demo,2026-11-18,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Amazon,0,1,31,1,30,926900,0,29900,897000,234000,161460,161200,4000,77800,336340,258540
+Synthetic data · Independent portfolio demo,2026-11-18,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Nykaa,0,1,22,1,21,657800,0,29900,627900,163800,138138,83600,3500,32000,238862,206862
+Synthetic data · Independent portfolio demo,2026-11-18,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Blinkit,0,1,13,1,12,388700,0,29900,358800,93600,93288,62400,2500,22500,107012,84512
+Synthetic data · Independent portfolio demo,2026-11-18,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,D2C Website,2000,1,12,0,12,358800,71760,0,287040,93600,7176,86400,0,103000,99864,-3136
+Synthetic data · Independent portfolio demo,2026-11-18,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Offline Retail,0,1,11,0,11,328900,0,0,328900,85800,92092,15400,0,0,135608,135608
+Synthetic data · Independent portfolio demo,2026-11-19,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Amazon,0,1,38,3,35,1136200,0,89700,1046500,273000,188370,197600,12000,83900,375530,291630
+Synthetic data · Independent portfolio demo,2026-11-19,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Nykaa,0,1,16,1,15,478400,0,29900,448500,117000,98670,60800,3500,37600,168530,130930
+Synthetic data · Independent portfolio demo,2026-11-19,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Blinkit,0,1,13,0,13,388700,0,0,388700,101400,101062,62400,0,27800,123838,96038
+Synthetic data · Independent portfolio demo,2026-11-19,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,D2C Website,2000,1,28,1,27,837200,167440,23920,645840,210600,16146,201600,6000,83000,211494,128494
+Synthetic data · Independent portfolio demo,2026-11-19,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Offline Retail,0,1,12,0,12,358800,0,0,358800,93600,100464,16800,0,0,147936,147936
+Synthetic data · Independent portfolio demo,2026-11-20,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Amazon,2000,1,59,4,55,1764100,352820,95680,1315600,429000,236808,306800,16000,208200,326992,118792
+Synthetic data · Independent portfolio demo,2026-11-20,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Nykaa,2000,1,30,3,27,897000,179400,71760,645840,210600,142085,114000,10500,75000,168655,93655
+Synthetic data · Independent portfolio demo,2026-11-20,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Blinkit,2000,1,31,1,30,926900,185380,23920,717600,234000,186576,148800,2500,72400,145724,73324
+Synthetic data · Independent portfolio demo,2026-11-20,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,D2C Website,2000,1,23,0,23,687700,137540,0,550160,179400,13754,165600,0,116000,191406,75406
+Synthetic data · Independent portfolio demo,2026-11-20,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Offline Retail,0,1,22,0,22,657800,0,0,657800,171600,184184,30800,0,0,271216,271216
+Synthetic data · Independent portfolio demo,2026-11-21,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Amazon,2000,1,87,9,78,2601300,520260,215280,1865760,608400,335837,452400,36000,300300,433123,132823
+Synthetic data · Independent portfolio demo,2026-11-21,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Nykaa,2000,1,50,5,45,1495000,299000,119600,1076400,351000,236808,190000,17500,114300,281092,166792
+Synthetic data · Independent portfolio demo,2026-11-21,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Blinkit,2000,1,35,1,34,1046500,209300,23920,813280,265200,211453,168000,2500,80200,166127,85927
+Synthetic data · Independent portfolio demo,2026-11-21,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,D2C Website,2000,1,28,1,27,837200,167440,23920,645840,210600,16146,201600,6000,138000,211494,73494
+Synthetic data · Independent portfolio demo,2026-11-21,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Offline Retail,0,1,28,1,27,837200,0,29900,807300,210600,226044,39200,1000,0,330456,330456
+Synthetic data · Independent portfolio demo,2026-11-22,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Amazon,2000,1,60,3,57,1794000,358800,71760,1363440,444600,245419,312000,12000,255700,349421,93721
+Synthetic data · Independent portfolio demo,2026-11-22,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Nykaa,2000,1,32,2,30,956800,191360,47840,717600,234000,157872,121600,7000,86100,197128,111028
+Synthetic data · Independent portfolio demo,2026-11-22,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Blinkit,2000,1,27,1,26,807300,161460,23920,621920,202800,161699,129600,2500,85500,125321,39821
+Synthetic data · Independent portfolio demo,2026-11-22,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,D2C Website,2000,1,17,2,15,508300,101660,47840,358800,117000,8970,122400,12000,119700,98430,-21270
+Synthetic data · Independent portfolio demo,2026-11-22,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Offline Retail,0,1,20,0,20,598000,0,0,598000,156000,167440,28000,0,0,246560,246560
+Synthetic data · Independent portfolio demo,2026-11-23,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Amazon,0,1,45,2,43,1345500,0,59800,1285700,335400,231426,234000,8000,103900,476874,372974
+Synthetic data · Independent portfolio demo,2026-11-23,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Nykaa,0,1,24,1,23,717600,0,29900,687700,179400,151294,91200,3500,57800,262306,204506
+Synthetic data · Independent portfolio demo,2026-11-23,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Blinkit,0,1,19,0,19,568100,0,0,568100,148200,147706,91200,0,33100,180994,147894
+Synthetic data · Independent portfolio demo,2026-11-23,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,D2C Website,0,1,18,1,17,538200,0,29900,508300,132600,12708,129600,6000,54400,227392,172992
+Synthetic data · Independent portfolio demo,2026-11-23,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Offline Retail,0,1,22,0,22,657800,0,0,657800,171600,184184,30800,0,0,271216,271216
+Synthetic data · Independent portfolio demo,2026-11-24,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Amazon,0,1,24,0,24,717600,0,0,717600,187200,129168,124800,0,83600,276432,192832
+Synthetic data · Independent portfolio demo,2026-11-24,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Nykaa,0,1,15,1,14,448500,0,29900,418600,109200,92092,57000,3500,30400,156808,126408
+Synthetic data · Independent portfolio demo,2026-11-24,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Blinkit,0,1,8,2,6,239200,0,59800,179400,46800,46644,38400,5000,22100,42556,20456
+Synthetic data · Independent portfolio demo,2026-11-24,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,D2C Website,0,1,11,0,11,328900,0,0,328900,85800,8223,79200,0,36400,155677,119277
+Synthetic data · Independent portfolio demo,2026-11-24,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Offline Retail,0,1,11,0,11,328900,0,0,328900,85800,92092,15400,0,0,135608,135608
+Synthetic data · Independent portfolio demo,2026-11-25,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Amazon,0,1,35,3,32,1046500,0,89700,956800,249600,172224,182000,12000,70200,340976,270776
+Synthetic data · Independent portfolio demo,2026-11-25,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Nykaa,0,1,15,0,15,448500,0,0,448500,117000,98670,57000,0,32800,175830,143030
+Synthetic data · Independent portfolio demo,2026-11-25,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Blinkit,0,1,12,1,11,358800,0,29900,328900,85800,85514,57600,2500,19400,97486,78086
+Synthetic data · Independent portfolio demo,2026-11-25,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,D2C Website,0,1,6,0,6,179400,0,0,179400,46800,4485,43200,0,40700,84915,44215
+Synthetic data · Independent portfolio demo,2026-11-25,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Offline Retail,0,1,14,0,14,418600,0,0,418600,109200,117208,19600,0,0,172592,172592
+Synthetic data · Independent portfolio demo,2026-11-26,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Amazon,0,1,32,5,27,956800,0,149500,807300,210600,145314,166400,20000,74400,264986,190586
+Synthetic data · Independent portfolio demo,2026-11-26,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Nykaa,0,1,27,1,26,807300,0,29900,777400,202800,171028,102600,3500,43500,297472,253972
+Synthetic data · Independent portfolio demo,2026-11-26,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Blinkit,0,1,16,1,15,478400,0,29900,448500,117000,116610,76800,2500,26700,135590,108890
+Synthetic data · Independent portfolio demo,2026-11-26,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,D2C Website,0,1,11,0,11,328900,0,0,328900,85800,8223,79200,0,46700,155677,108977
+Synthetic data · Independent portfolio demo,2026-11-26,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Offline Retail,0,1,10,0,10,299000,0,0,299000,78000,83720,14000,0,0,123280,123280
+Synthetic data · Independent portfolio demo,2026-11-27,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Amazon,0,1,30,0,30,897000,0,0,897000,234000,161460,156000,0,84400,345540,261140
+Synthetic data · Independent portfolio demo,2026-11-27,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Nykaa,0,1,18,0,18,538200,0,0,538200,140400,118404,68400,0,35200,210996,175796
+Synthetic data · Independent portfolio demo,2026-11-27,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Blinkit,0,1,10,0,10,299000,0,0,299000,78000,77740,48000,0,22000,95260,73260
+Synthetic data · Independent portfolio demo,2026-11-27,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,D2C Website,0,1,9,0,9,269100,0,0,269100,70200,6728,64800,0,35700,127372,91672
+Synthetic data · Independent portfolio demo,2026-11-27,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Offline Retail,0,1,22,0,22,657800,0,0,657800,171600,184184,30800,0,0,271216,271216
+Synthetic data · Independent portfolio demo,2026-11-28,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Amazon,0,1,45,4,41,1345500,0,119600,1225900,319800,220662,234000,16000,72300,435438,363138
+Synthetic data · Independent portfolio demo,2026-11-28,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Nykaa,0,1,21,0,21,627900,0,0,627900,163800,138138,79800,0,32400,246162,213762
+Synthetic data · Independent portfolio demo,2026-11-28,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Blinkit,0,1,14,0,14,418600,0,0,418600,109200,108836,67200,0,25200,133364,108164
+Synthetic data · Independent portfolio demo,2026-11-28,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,D2C Website,0,1,15,0,15,448500,0,0,448500,117000,11213,108000,0,51300,212287,160987
+Synthetic data · Independent portfolio demo,2026-11-28,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Offline Retail,0,1,15,0,15,448500,0,0,448500,117000,125580,21000,0,0,184920,184920
+Synthetic data · Independent portfolio demo,2026-11-29,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Amazon,0,1,44,5,39,1315600,0,149500,1166100,304200,209898,228800,20000,110300,403202,292902
+Synthetic data · Independent portfolio demo,2026-11-29,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Nykaa,0,1,25,3,22,747500,0,89700,657800,171600,144716,95000,10500,53400,235984,182584
+Synthetic data · Independent portfolio demo,2026-11-29,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Blinkit,0,1,15,0,15,448500,0,0,448500,117000,116610,72000,0,31000,142890,111890
+Synthetic data · Independent portfolio demo,2026-11-29,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,D2C Website,0,1,11,0,11,328900,0,0,328900,85800,8223,79200,0,55200,155677,100477
+Synthetic data · Independent portfolio demo,2026-11-29,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Offline Retail,0,1,29,1,28,867100,0,29900,837200,218400,234416,40600,1000,0,342784,342784
+Synthetic data · Independent portfolio demo,2026-11-30,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Amazon,0,1,42,1,41,1255800,0,29900,1225900,319800,220662,218400,4000,103300,463038,359738
+Synthetic data · Independent portfolio demo,2026-11-30,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Nykaa,0,1,24,2,22,717600,0,59800,657800,171600,144716,91200,7000,45200,243284,198084
+Synthetic data · Independent portfolio demo,2026-11-30,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Blinkit,0,1,11,0,11,328900,0,0,328900,85800,85514,52800,0,22600,104786,82186
+Synthetic data · Independent portfolio demo,2026-11-30,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,D2C Website,0,1,21,2,19,627900,0,59800,568100,148200,14203,151200,12000,48200,242497,194297
+Synthetic data · Independent portfolio demo,2026-11-30,AUR-FW-01,Aurelia Neem & Tulsi Face Wash,Offline Retail,0,1,17,0,17,508300,0,0,508300,132600,142324,23800,0,0,209576,209576
