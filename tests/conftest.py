@@ -9,6 +9,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+os.environ["GROWTHOS_OFFLINE"] = "1"  # tests never call Wikipedia; test_webdata feeds recorded wikitext instead
 
 from growthos import db, seed  # noqa: E402
 

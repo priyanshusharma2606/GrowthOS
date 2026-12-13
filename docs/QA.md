@@ -5,7 +5,7 @@ Everything below was actually run. Anything not verified is listed under "Not ve
 
 ## Automated tests
 
-`python -m pytest -q` → **164 passed** (about 55 s; 116 before the upload feature, 139 before company modelling, 13 Dec 2026).
+`python -m pytest -q` → **178 passed** (about 65 s; 116 before the upload feature, 139 before company modelling, 164 before the Wikipedia lookup, 13 Dec 2026). Tests run offline (`GROWTHOS_OFFLINE=1`) on recorded wikitext.
 
 | File | Covers |
 |---|---|
@@ -74,3 +74,11 @@ Local app on port 8504. Typing "Mamaearth" opened Company model for Honasa Consu
 (status, notes, source links) and the reconciliation; Overview showed the "Modelled estimate from public data +
 assumptions · Not actual company data" badge and the revenue-basis note. Typing "Sharma Snacks Pvt Ltd" detected the
 food sector, labelled the model "assumptions only" and listed every figure as an assumption.
+
+## Wikipedia lookup check (13 Dec 2026)
+
+Live lookups from a script: HUL, Britannia, Nestlé India, Godrej Consumer, ITC, Tata Consumer, Marico, Asian Paints,
+Nykaa, Patanjali and Haldiram's were all found with the correct revenue. "boAt", "Bikaji" and "Sharma Snacks" had no
+matching article and fell back to assumptions. Models for HUL (₹69,400 cr) and ITC (₹89,913 cr) reproduce revenue to
+within 0.01%. In the browser (port 8505), "Britannia" and "Haldiram's" opened the Company model page with the Wikipedia
+figures and links, and Overview ran on the model.

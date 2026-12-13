@@ -425,10 +425,10 @@ def build_tables(files: dict[str, bytes], company: str) -> tuple[Optional[dict],
         E.add(row, f"sku '{s.at[row, 'sku']}' is not in products.csv.")
     for row in s.index[~s["channel"].isin(chans)][:MAX_ERRORS_PER_FILE + 1]:
         E.add(row, f"channel '{s.at[row, 'channel']}' is not in channels.csv.")
-    shipped = _ints(s["units_shipped"], "units_shipped", E, 0, 10_000_000)
-    returned = _ints(s["units_returned"], "units_returned", E, 0, 10_000_000)
+    shipped = _ints(s["units_shipped"], "units_shipped", E, 0, 1_000_000_000)
+    returned = _ints(s["units_returned"], "units_returned", E, 0, 1_000_000_000)
     disc = _scaled(s["discount_pct"], "discount_pct", E, 100, Decimal(0), Decimal(90))
-    ad = _scaled(s["ad_spend_rupees"], "ad_spend_rupees", E, 100, Decimal(0), Decimal("100000000"))
+    ad = _scaled(s["ad_spend_rupees"], "ad_spend_rupees", E, 100, Decimal(0), Decimal("10000000000"))  # up to ₹1,000 cr a day
     instock = _ints(s["in_stock"], "in_stock", E, 0, 1)
     for row in s.index[returned > shipped][:MAX_ERRORS_PER_FILE + 1]:
         E.add(row, f"units_returned ({returned[row]}) is more than units_shipped ({shipped[row]}).")

@@ -25,7 +25,7 @@ python -m streamlit run app.py
 Open **http://localhost:8501**. The first launch generates `data/growthos.db` (seed 42, a few seconds) and renders the
 latest complete month's PDF and Excel files into `output/`. You don't need to edit CSVs, create a database or supply API keys.
 
-Tests: `pip install -r requirements-dev.txt && python -m pytest -q` (164 tests, about 55 s).
+Tests: `pip install -r requirements-dev.txt && python -m pytest -q` (178 tests, about 65 s).
 
 ## Analyse any company by name (modelled estimates)
 
@@ -41,9 +41,16 @@ The first screen asks only for a **company name**. Nobody has to upload anything
   these assumptions so the model's totals reproduce the public figures exactly: revenue to within 0.1%, gross margin and
   A&P share to 0.05 pp (tested for all six). Revenue in the model = consumer price after discounts and returns − channel
   fees and trade margins, comparable with reported revenue from operations.
-- **Any other company** is modelled entirely on editable assumptions: a sector detected from the name (personal care,
-  food & beverages, home care, fashion), typical margins and an assumed revenue. The assumptions can be changed on the
-  Company model page.
+- **Any other company is looked up on Wikipedia** (`growthos/webdata.py`, public MediaWiki API, no key). The typed name
+  is sent as a search term only. GrowthOS accepts an article only if it has a company infobox, mentions India and its
+  name strictly matches what was typed. From the infobox it reads revenue (₹ crore; US$ converted at an assumed ₹85),
+  operating and net income, products, brands and listing. Every figure links to the exact article revision. Wikipedia
+  never gives gross margin or ad spend, so those use sector assumptions. Products named in the article get **assumed
+  price points** from a keyword table (for example soap ₹45, biscuits ₹30, earbuds ₹1,499). Public brand names are
+  listed but are never paired with assumed products. Lookups are cached for a day. If Wikipedia cannot be reached,
+  the app says so and falls back to assumptions.
+- **If nothing is found**, the company is modelled entirely on editable assumptions: a sector detected from the name
+  (personal care, food & beverages, home care, fashion, consumer electronics), typical margins and an assumed revenue.
 - The Company model page compares model and targets and shows **implied overheads** (contribution after ads − reported
   EBITDA margin), that is, what salaries and other overheads must absorb if the assumptions hold.
 - Every page, export and assistant answer is labelled "*Company* · Modelled estimate from public data + assumptions

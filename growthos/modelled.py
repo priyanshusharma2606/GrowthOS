@@ -85,6 +85,8 @@ class Profile:
     notes: list[str] = field(default_factory=list)
     aliases: tuple[str, ...] = ()
     exchange: str = ""
+    margin_label: str = "EBITDA margin"   # what ebitda_margin is: EBITDA margin, or operating margin from Wikipedia
+    source_name: str = ""                 # "Wikipedia" for web profiles
 
     def to_json(self) -> str:
         return json.dumps(asdict(self), ensure_ascii=False)
@@ -238,6 +240,9 @@ GENERIC_SKUS = {
                          ("Breakfast Cereal", 199, "500 g", "premium", 0.6), ("Ready to Cook", 99, "200 g", "mass", 0.9)],
     "Home care": [("Detergent Powder", 150, "1 kg", "mass", 1.6), ("Dishwash Liquid", 110, "500 ml", "mass", 1.3),
                   ("Floor Cleaner", 99, "500 ml", "mass", 1.1), ("Mosquito Repellent", 89, "45 ml", "mass", 0.8)],
+    "Consumer electronics": [("Wireless Earbuds", 1499, "1 pc", "mass", 2.0), ("Neckband Earphones", 999, "1 pc", "mass", 1.5),
+                             ("Smartwatch", 2499, "1 pc", "premium", 1.0), ("Bluetooth Speaker", 1999, "1 pc", "mass", 0.8),
+                             ("Fast Charger", 799, "1 pc", "mass", 1.0)],
     "Fashion & apparel": [("T-shirts", 599, "1 pc", "mass", 2.0), ("Jeans", 1499, "1 pc", "mass", 1.0), ("Kurtas", 999, "1 pc", "mass", 1.2),
                           ("Sneakers", 2499, "1 pair", "premium", 0.5), ("Bags", 1299, "1 pc", "premium", 0.5)],
 }
@@ -245,22 +250,147 @@ GENERIC_SKUS = {
 
 SECTOR_DEFAULTS = {  # assumed typical economics: gross margin %, A&P % of revenue, online share %
     "Personal care": (60.0, 20.0, 50.0), "Food & beverages": (38.0, 9.0, 20.0),
-    "Home care": (45.0, 10.0, 15.0), "Fashion & apparel": (55.0, 12.0, 60.0),
+    "Home care": (45.0, 10.0, 15.0), "Fashion & apparel": (55.0, 12.0, 60.0), "Consumer electronics": (32.0, 9.0, 70.0),
 }
 SECTOR_KEYWORDS = {
-    "Food & beverages": ("snack", "food", "foods", "bakery", "biscuit", "beverage", "drinks", "juice", "dairy", "namkeen", "sweets", "tea", "coffee"),
+    "Food & beverages": ("snack", "food", "bakery", "biscuit", "beverage", "drinks", "juice", "dairy", "namkeen", "sweets", "tea", "coffee"),
     "Home care": ("detergent", "cleaning", "home care", "homecare", "hygiene", "chemicals"),
     "Fashion & apparel": ("fashion", "apparel", "clothing", "garments", "textile", "wear", "shoes", "footwear"),
+    "Consumer electronics": ("electronics", "audio", "earphone", "headphone", "earbud", "wearable", "smartwatch", "speaker", "gadget"),
     "Personal care": ("cosmetic", "beauty", "skin", "hair", "personal care", "naturals", "herbal", "ayurved"),
 }
 
 
 def guess_sector(name: str) -> Optional[str]:
     t = (name or "").lower()
-    for sector, words in SECTOR_KEYWORDS.items():
-        if any(re.search(rf"\b{re.escape(w)}", t) for w in words):
-            return sector
+    score = {sec: sum(len(re.findall(rf"\b{re.escape(w)}", t)) for w in words) for sec, words in SECTOR_KEYWORDS.items()}
+    best = max(score, key=score.get)
+    return best if score[best] > 0 else None
+
+
+# Assumed shelf price points by product keyword (first match wins; more specific phrases first).
+PRICE_HINTS = [
+    ("hair oil", 199, "200 ml", "mass"), ("edible oil", 180, "1 L", "mass"), ("cooking oil", 180, "1 L", "mass"),
+    ("ice cream", 60, "100 ml", "mass"), ("frozen", 199, "400 g", "mass"), ("ready to eat", 99, "300 g", "mass"),
+    ("potato chips", 20, "50 g", "mass"), ("chips", 20, "50 g", "mass"), ("namkeen", 50, "200 g", "mass"),
+    ("bhujia", 55, "200 g", "mass"), ("snack", 40, "60 g", "mass"), ("biscuit", 30, "100 g", "mass"),
+    ("cookie", 40, "100 g", "mass"), ("rusk", 45, "200 g", "mass"), ("cake", 25, "50 g", "mass"), ("bread", 45, "400 g", "mass"),
+    ("sweet", 250, "500 g", "mass"), ("chocolate", 50, "40 g", "mass"), ("confection", 10, "20 g", "mass"),
+    ("noodle", 15, "70 g", "mass"), ("pasta", 60, "200 g", "mass"), ("ketchup", 120, "500 g", "mass"), ("sauce", 120, "500 g", "mass"),
+    ("spice", 80, "100 g", "mass"), ("masala", 80, "100 g", "mass"), ("tea", 280, "500 g", "mass"), ("coffee", 350, "200 g", "premium"),
+    ("juice", 120, "1 L", "mass"), ("beverage", 40, "250 ml", "mass"), ("drink", 40, "250 ml", "mass"), ("water", 20, "1 L", "mass"),
+    ("milk", 60, "1 L", "mass"), ("dairy", 60, "1 L", "mass"), ("butter", 58, "100 g", "mass"), ("cheese", 140, "200 g", "mass"),
+    ("ghee", 330, "500 ml", "mass"), ("dahi", 35, "400 g", "mass"), ("curd", 35, "400 g", "mass"), ("paneer", 90, "200 g", "mass"),
+    ("cereal", 199, "500 g", "premium"), ("oats", 199, "1 kg", "mass"), ("atta", 320, "5 kg", "mass"), ("flour", 320, "5 kg", "mass"),
+    ("rice", 450, "5 kg", "mass"), ("salt", 28, "1 kg", "mass"), ("sugar", 50, "1 kg", "mass"), ("pulses", 150, "1 kg", "mass"),
+    ("baby food", 299, "300 g", "premium"), ("infant", 299, "300 g", "premium"), ("protein", 1499, "1 kg", "premium"),
+    ("supplement", 599, "60 tabs", "premium"), ("nutrition", 399, "500 g", "premium"), ("health drink", 299, "500 g", "mass"),
+    ("toothpaste", 110, "150 g", "mass"), ("oral", 110, "150 g", "mass"), ("toothbrush", 40, "1 pc", "mass"),
+    ("soap", 45, "100 g", "mass"), ("body wash", 249, "250 ml", "mass"), ("shampoo", 299, "250 ml", "mass"),
+    ("conditioner", 299, "180 ml", "mass"), ("hair colour", 199, "1 kit", "mass"), ("hair color", 199, "1 kit", "mass"),
+    ("hair", 199, "200 ml", "mass"), ("face wash", 249, "100 ml", "mass"), ("sunscreen", 399, "50 g", "premium"),
+    ("serum", 549, "30 ml", "premium"), ("moisturi", 349, "100 ml", "premium"), ("lotion", 299, "200 ml", "mass"),
+    ("cream", 199, "50 g", "mass"), ("skin", 299, "100 ml", "mass"), ("lipstick", 499, "4 g", "premium"),
+    ("makeup", 499, "1 pc", "premium"), ("cosmetic", 449, "1 pc", "premium"), ("beauty", 449, "1 pc", "premium"),
+    ("fragrance", 399, "150 ml", "premium"), ("perfume", 499, "100 ml", "premium"), ("deodorant", 249, "150 ml", "mass"),
+    ("talc", 150, "300 g", "mass"), ("baby", 299, "200 ml", "premium"), ("personal care", 249, "1 pc", "mass"),
+    ("razor", 150, "1 pc", "mass"), ("shaving", 150, "1 pc", "mass"), ("sanitary", 99, "8 pads", "mass"), ("diaper", 699, "50 pcs", "mass"),
+    ("detergent", 150, "1 kg", "mass"), ("laundry", 150, "1 kg", "mass"), ("fabric", 150, "1 kg", "mass"),
+    ("dishwash", 110, "500 ml", "mass"), ("cleaning", 99, "500 ml", "mass"), ("cleaner", 99, "500 ml", "mass"),
+    ("insecticide", 199, "400 ml", "mass"), ("mosquito", 89, "45 ml", "mass"), ("air freshener", 199, "240 ml", "mass"),
+    ("ayurved", 199, "1 pc", "mass"), ("medicine", 120, "1 pack", "mass"), ("pharma", 120, "1 pack", "mass"),
+    ("earbud", 1499, "1 pc", "mass"), ("earphone", 999, "1 pc", "mass"), ("headphone", 1999, "1 pc", "mass"),
+    ("speaker", 1999, "1 pc", "mass"), ("smartwatch", 2499, "1 pc", "premium"), ("wearable", 2499, "1 pc", "premium"),
+    ("charger", 799, "1 pc", "mass"), ("power bank", 1299, "1 pc", "mass"), ("audio", 1499, "1 pc", "mass"),
+    ("footwear", 1999, "1 pair", "mass"), ("shoe", 1999, "1 pair", "mass"), ("apparel", 899, "1 pc", "mass"),
+    ("clothing", 899, "1 pc", "mass"), ("jewel", 2999, "1 pc", "premium"), ("watch", 2999, "1 pc", "premium"),
+    ("bag", 1299, "1 pc", "mass"), ("eyewear", 1499, "1 pc", "premium"), ("mattress", 9999, "1 pc", "premium"),
+    ("paint", 1200, "4 L", "mass"), ("food", 99, "200 g", "mass"),
+]
+
+
+def price_for(product: str) -> Optional[tuple[int, str, str]]:
+    t = product.lower()
+    for kw, mrp, pack, tier in PRICE_HINTS:
+        if kw in t:
+            return mrp, pack, tier
     return None
+
+
+def _web_skus(company: str, products: list[str], brands: list[str], sector: str) -> list[Sku]:
+    """SKUs from the public product categories and brands, with assumed price points.
+
+    No recognisable category → the sector's typical products. One or two → each also gets an assumed small pack and
+    premium variant, rather than borrowing unrelated sector products."""
+    cats = []
+    for prod in products:
+        hit = price_for(prod)
+        name = prod.strip()[:1].upper() + prod.strip()[1:30]
+        if hit and name.lower() not in (c[0].lower() for c in cats):
+            cats.append((name, *hit))
+    if not cats:
+        cats = [(c, mrp, pack, tier) for c, mrp, pack, tier, _w in GENERIC_SKUS[sector]]
+    elif len(cats) < 3:
+        extra = []
+        for c, mrp, pack, tier in cats:
+            extra.append((f"{c} (small pack)", max(5, int(round(mrp * 0.3))), f"small · {pack}", "mass"))
+            extra.append((f"{c} (premium)", int(round(mrp * 2)), pack, "premium"))
+        cats += extra
+    cats = cats[:7]
+    short = re.sub(r"(?i)\b(limited|ltd\.?|pvt\.?|private|india)\b", "", company).strip(" ,.") or company
+    brand = short[:24] or "Brand"  # which public brand sits in which category is not known, so no pairing is invented
+    med = float(np.median([c[1] for c in cats]))
+    return [Sku(brand, c, mrp, pack, tier, round(max(0.3, min(3.0, (med / mrp) ** 0.5)), 2)) for c, mrp, pack, tier in cats]
+
+
+def web_profile(facts, sector: Optional[str] = None) -> Profile:
+    """A profile from Wikipedia facts: public revenue, profit, products and brands; margins and mix are sector assumptions."""
+    from growthos.webdata import USD_INR
+    text = " ".join([facts.industry, " ".join(facts.products), " ".join(facts.brands), facts.title])
+    sector = sector if sector in GENERIC_SKUS else (guess_sector(text) or "Personal care")
+    d_gm, d_ap, d_on = SECTOR_DEFAULTS[sector]
+    src, yr = facts.url, (f"FY{facts.revenue_year}" if facts.revenue_year else "year not stated")
+    figs = [Figure("Sector (product list)", 0, "text", "assumed", sector)]
+    if facts.revenue_cr:
+        figs.append(Figure(f"Revenue ({yr})", round(facts.revenue_cr, 1), "₹ cr", "reported",
+                           f"Wikipedia infobox: {facts.revenue_raw}" + (f"; converted at an assumed ₹{USD_INR:g}/US$" if facts.usd_converted else "")
+                           + ". Check the annual report.", src))
+        revenue = facts.revenue_cr
+    else:
+        revenue = 100.0
+        figs.append(Figure("Annual revenue", revenue, "₹ cr", "assumed", "Wikipedia lists no revenue for this company. Edit below.", ""))
+    op_margin = None
+    if facts.revenue_cr and facts.operating_income_cr is not None:
+        op_margin = round(facts.operating_income_cr / facts.revenue_cr * 100, 1)
+        figs.append(Figure("Operating margin", op_margin, "%", "calculated",
+                           f"Operating income ₹{facts.operating_income_cr:,.0f} cr ÷ revenue (Wikipedia).", src))
+    if facts.revenue_cr and facts.net_income_cr is not None:
+        figs.append(Figure("Net profit margin", round(facts.net_income_cr / facts.revenue_cr * 100, 1), "%", "calculated",
+                           f"Net income ₹{facts.net_income_cr:,.0f} cr ÷ revenue (Wikipedia).", src))
+    if facts.products:
+        figs.append(Figure("Products (public)", 0, "text", "reported", ", ".join(facts.products[:8]), src))
+    if facts.brands:
+        figs.append(Figure("Brands (public)", 0, "text", "reported", ", ".join(facts.brands[:8])
+                           + " (not mapped to model products)", src))
+    gm = d_gm
+    if op_margin is not None and op_margin + d_ap + 8 > gm:  # keep the assumptions consistent with the reported profit
+        gm = min(90.0, round(op_margin + d_ap + 15, 1))
+    figs += [Figure("Gross margin", gm, "%", "assumed", f"Not on Wikipedia; typical for {sector.lower()}"
+                    + (", raised to fit the reported operating margin" if gm != d_gm else "") + "."),
+             Figure("Advertising & promotion, % of revenue", d_ap, "%", "assumed", f"Not on Wikipedia; typical for {sector.lower()}."),
+             Figure("Revenue growth", 10.0, "%", "assumed", "Not on Wikipedia."),
+             Figure("Online share of revenue", d_on, "%", "assumed", f"Typical for {sector.lower()}.")]
+    notes = [f"Public facts from the Wikipedia article “{facts.title}” (revision linked). Wikipedia can lag or be wrong; "
+             "check the company's annual report before relying on a figure.",
+             "Product categories " + ("come from the article; their price points are assumed." if any(price_for(x) for x in facts.products) else
+                                      "are typical for the sector and their price points are assumed.")]
+    if facts.company_type and "private" in facts.company_type.lower():
+        notes.append("Privately held: figures on Wikipedia usually come from press reports, not audited filings.")
+    return Profile(key="web", company=facts.title, listed=bool(facts.revenue_cr), revenue_cr=round(revenue, 1),
+                   gross_margin=gm, ap_pct=d_ap, growth_pct=10.0, ebitda_margin=op_margin, online_share=d_on,
+                   skus=_web_skus(facts.title, facts.products, facts.brands, sector), figures=figs, notes=notes,
+                   exchange=facts.exchange, margin_label="Operating margin", source_name="Wikipedia")
+
 
 
 def find_listed(name: str) -> Optional[Profile]:
@@ -456,7 +586,10 @@ def reconcile(conn, p: Profile) -> pd.DataFrame:
         ("Contribution after ads (% of revenue)", None, cm, "Before salaries, rent, other overheads, depreciation, interest and tax."),
     ]
     if p.ebitda_margin is not None:
-        rows.append(("EBITDA margin (%)", p.ebitda_margin, None, "Public figure; the model stops at contribution."))
+        lbl = p.margin_label or "EBITDA margin"
+        short = "EBITDA" if lbl.startswith("EBITDA") else "operating profit"
+        rows.append((f"{lbl} (%)", p.ebitda_margin, None, "Public figure; the model stops at contribution."))
         rows.append(("Implied overheads (% of revenue)", None, cm - p.ebitda_margin,
-                     "Contribution − EBITDA: what salaries and other overheads must absorb if the assumptions hold."))
+                     f"Contribution − {short}: what salaries and other overheads"
+                     + (" (and depreciation)" if short != "EBITDA" else "") + " must absorb if the assumptions hold."))
     return pd.DataFrame(rows, columns=["Measure", "Public / target", "Model", "Note"])
