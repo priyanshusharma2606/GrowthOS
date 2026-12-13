@@ -1,0 +1,25 @@
+# Decisions
+
+Small, reversible choices made autonomously, each with its reason.
+
+| # | Decision | Reason |
+|---|---|---|
+| 1 | Streamlit + SQLite + pandas in one process, launched with `streamlit run app.py` | Fastest route to a clickable, testable product. No build step, no hosted services. |
+| 2 | Project-local `.venv` on Python 3.14.2 (the only interpreter installed) | The brief asks for project-local dependencies. Versions are pinned in requirements*.txt. |
+| 3 | Integer paise, half-up rounding once per row; aggregates are sums of rows | Totals reconcile exactly. Ratios are always Σ/Σ. |
+| 4 | Added a `listings` table and a `return_handling_paise` column on channels | Distinguishes "not listed" from "no sales" and keeps return handling explicit. |
+| 5 | A SKU-day counts as available if any listed channel was in stock; stock-outs are SKU-wide in the simulation | Pooled-stock demand is censored only when the SKU truly could not ship. |
+| 6 | Discount matching uses net units, net revenue and **contribution after ads** | Answers "did we earn more". Higher promo-day ads are disclosed as a confounder. |
+| 7 | The headline matched summary adds up days across SKU × channel pairs, but each day is matched only to its own pair's controls; per-pair results are shown separately | Gives a scope-level answer without pooling unrelated controls. |
+| 8 | Forecast tie-break: weekday method only if it beats trailing by > 0.5 pp WAPE (or 0.05 u/day MAE) | Favours the simpler baseline, as the brief requires. |
+| 9 | Marketing capacity = largest extra units shippable evenly over 14 days with no shortage on any day (receipts on ETA days) | Fix after the finance review. The earlier 14-day total ignored timing and approved a pilot on a SKU about to run out. |
+| 10 | Assumed cost per incremental unit = 1.5 × historical spend per net unit (editable multiplier or fixed override), floored at ₹1; down/base/up = 1.25× / 1× / 0.75× | Brief default. Exact rational arithmetic with half-up rounding. |
+| 11 | Decision cards are ranked by money at stake; at most 3 are shown and impacts are never summed | Avoids presenting overlapping opportunities as one total. |
+| 12 | Full calendar month → compare with the previous calendar month, plus daily averages; any other range → preceding equal-length period | Oct (31 days) vs Nov (30 days) would mislead on totals alone. |
+| 13 | Assistant = TF-IDF (word + char n-gram) + logistic regression with an out-of-scope class and a 0.30 threshold | Lightweight trained classifier, offline. Labelled honestly as not an LLM. |
+| 14 | PDF uses Helvetica with an "INR" prefix; glyphs outside WinAnsi are mapped to ASCII | No dependency on font files, and clean text extraction. |
+| 15 | Workbook stores cached formula results; Pricing Lab uses ROUND / INT / ROUNDUP to mirror Python | Previewers show values, and Excel's live recalculation matched (see QA). |
+| 16 | Reports render into `output/`; `scripts/build_samples.py` copies November into `samples/` | Keeps committed samples stable while the CLI runs for any month. |
+| 17 | Data-version cache key covers content sums, a day-weighted shipped sum, availability, inbound ETAs, lead times and case packs | Fix after the finance review, so caches never serve stale inventory plans. |
+| 18 | Metric deltas use an ASCII minus sign | Streamlit infers arrow direction from the sign; a Unicode minus showed a green "up" arrow for a loss. |
+| 19 | Disclaimer as a visible row-1 banner on every sheet + print header/footer; leading `disclaimer` column on every CSV | Release review: the disclaimer must travel with every export. |

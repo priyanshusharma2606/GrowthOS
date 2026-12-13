@@ -1,0 +1,18 @@
+# Environments and caches
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# Generated at runtime (the app regenerates these)
+data/
+output/
+logs/
+*.db
+*.db-journal
+
+# Archives and secrets
+*.zip
+.env
+.env.*
